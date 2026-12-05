@@ -11,14 +11,16 @@ export function initMomentsBoard(): void {
   const blurOverlay = document.querySelector<HTMLElement>('[data-breakout-blur]');
   if (!board || !canvas || !frame || !runway) return;
 
+  let restScale = 0.6;
+
   // Compute --rest scale (columnWidth / expandedWidth) via ResizeObserver
   const updateRestScale = () => {
     const colEl = document.querySelector<HTMLElement>('.hero-content');
     const colW = colEl ? colEl.getBoundingClientRect().width : 800;
     const expW = frame.offsetWidth || 1200;
-    const rest = Math.min(1, Math.max(0.45, colW / expW));
-    frame.style.setProperty('--rest', rest.toFixed(4));
-    exitEl?.style.setProperty('--rest', rest.toFixed(4));
+    restScale = Math.min(1, Math.max(0.45, colW / expW));
+    frame.style.setProperty('--rest', restScale.toFixed(4));
+    exitEl?.style.setProperty('--rest', restScale.toFixed(4));
   };
 
   updateRestScale();
@@ -86,22 +88,48 @@ export function initMomentsBoard(): void {
   // Scroll-driven breakout runway progress via IntersectionObserver + shared rAF
   if (window.innerWidth >= 800 && 'IntersectionObserver' in window) {
     let unregBreakout: (() => void) | null = null;
+    let curScale = restScale;
+    let curTy = 28;
+    let curRot = 1.2;
+    let curBlur = 0;
+
+    const smoothstep = (x: number) => x * x * (3 - 2 * x);
 
     const updateBreakout = () => {
       const r = runway.getBoundingClientRect();
       const vh = window.innerHeight || 900;
       const total = Math.max(1, r.height - vh);
-      // Entry progress 0 -> 1 as runway enters viewport and sticks
-      const entryP = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.72)));
-      // Exit progress 0 -> 1 in the second half of sticky travel
+
+      const rawEntry = Math.max(0, Math.min(1, (vh * 0.92 - r.top) / (vh * 0.78)));
+      const entryP = smoothstep(rawEntry);
+
       const scrolledPast = Math.max(0, -r.top);
       const exitRatio = total > 0 ? scrolledPast / total : 0;
-      const exitP = exitRatio > 0.45 ? Math.min(1, (exitRatio - 0.45) / 0.55) : 0;
+      const rawExit = exitRatio > 0.5 ? Math.min(1, (exitRatio - 0.5) / 0.5) : 0;
+      const exitP = smoothstep(rawExit);
 
+      const exitTargetScale = Math.max(restScale, 0.72);
+      const targetScale =
+        exitP > 0
+          ? 1 - (1 - exitTargetScale) * exitP
+          : restScale + (1 - restScale) * entryP;
+      const targetTy = exitP > 0 ? 0 : (1 - entryP) * 28;
+      const targetRot = exitP > 0 ? -0.9 * exitP : (1 - entryP) * 1.2;
+      const targetBlur = Math.max(0, entryP * (1 - exitP) * 0.92);
+
+      curScale += (targetScale - curScale) * 0.22;
+      curTy += (targetTy - curTy) * 0.22;
+      curRot += (targetRot - curRot) * 0.22;
+      curBlur += (targetBlur - curBlur) * 0.22;
+
+      frame.style.setProperty('--scale', curScale.toFixed(4));
+      frame.style.setProperty('--ty', `${curTy.toFixed(2)}px`);
+      frame.style.setProperty('--rot', `${curRot.toFixed(3)}deg`);
       frame.style.setProperty('--p', entryP.toFixed(3));
       exitEl?.style.setProperty('--exit', exitP.toFixed(3));
+      exitEl?.style.setProperty('--board-opacity', (1 - exitP * 0.12).toFixed(3));
 
-      const expanded = entryP > 0.3 && exitP < 0.7;
+      const expanded = entryP > 0.35 && exitP < 0.65;
       document.documentElement.dataset.boardExpanded = expanded ? 'true' : 'false';
 
       if (entryP > 0.75) {
@@ -109,9 +137,7 @@ export function initMomentsBoard(): void {
       }
 
       if (blurOverlay) {
-        const blurAmt =
-          expanded && entryP > 0.3 ? (entryP - 0.3) * (1 - exitP) * 0.95 : 0;
-        blurOverlay.style.opacity = Math.max(0, blurAmt).toFixed(3);
+        blurOverlay.style.opacity = curBlur < 0.01 ? '0' : curBlur.toFixed(3);
       }
     };
 

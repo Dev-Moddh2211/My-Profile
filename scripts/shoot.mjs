@@ -229,6 +229,85 @@ async function main() {
     await page.waitForTimeout(200);
     await page.screenshot({ path: path.join(OUT, 'competitions-1440.png') });
 
+    // Audit external links clickability & target="_blank"
+    const extLinksAudit = await page.evaluate(() => {
+      const links = Array.from(document.querySelectorAll('a[href^="http"]'));
+      return links.map((a) => {
+        const rect = a.getBoundingClientRect();
+        const visible = rect.width > 0 && rect.height > 0;
+        return {
+          text: (a.textContent || '').trim().slice(0, 32),
+          href: a.getAttribute('href'),
+          target: a.getAttribute('target'),
+          visible,
+        };
+      });
+    });
+
+    // Test all 5 Lab experiments end-to-end on /lab
+    await page.goto(`${url}/lab`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(300);
+
+    // Exp 01: Bayes guess
+    await page.locator('[data-bayes-guess="8.33"]').click();
+    await page.waitForTimeout(150);
+    const bayesPpv = await page.locator('[data-bayes-ppv]').textContent();
+
+    // Exp 02: Monty Hall
+    await page.locator('#exp-02').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(200);
+    await page.locator('[data-monty-door="0"]').click();
+    await page.locator('[data-monty-switch]').click();
+    await page.locator('[data-monty-sim="1000"]').click();
+    const montyTotal = await page.locator('[data-monty-total]').textContent();
+
+    // Exp 03: Birthday Paradox
+    await page.locator('#exp-03').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(200);
+    await page.locator('[data-bday-guess-input]').fill('25');
+    await page.locator('[data-bday-guess-form] button[type="submit"]').click();
+    await page.locator('[data-bday-run="100"]').click();
+    const bdayTrials = await page.locator('[data-bday-trials]').textContent();
+
+    // Exp 04: Nim
+    await page.locator('#exp-04').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(200);
+    await page.locator('[data-nim-hint]').click();
+    const nimHint = await page.locator('[data-nim-hint-box]').textContent();
+
+    // Exp 05: Make 24
+    await page.locator('#exp-05').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(200);
+    await page.locator('[data-m24-input]').fill('8 / (3 - 8 / 3)');
+    await page.locator('[data-m24-form] button[type="submit"]').click();
+    const m24Feedback = await page.locator('[data-m24-feedback]').textContent();
+
+    const labProgress = await page.locator('[data-lab-progress]').textContent();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(OUT, 'lab-1440-light.png') });
+    await page.keyboard.press('t');
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: path.join(OUT, 'lab-1440-dark.png') });
+
+    console.log(
+      '\n=== LAB E2E & LINKS AUDIT ===\n',
+      JSON.stringify(
+        {
+          extLinksCount: extLinksAudit.length,
+          extLinksMissingTarget: extLinksAudit.filter((l) => l.target !== '_blank'),
+          bayesPpv,
+          montyTotal,
+          bdayTrials,
+          nimHint: (nimHint || '').slice(0, 60),
+          m24Feedback,
+          labProgress,
+        },
+        null,
+        2
+      )
+    );
+
     // Wheel scroll check while over board
     const beforeWheel = await page.evaluate(() => window.scrollY);
     await page.mouse.move(720, 450);

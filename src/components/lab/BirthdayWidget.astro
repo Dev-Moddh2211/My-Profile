@@ -1,0 +1,231 @@
+---
+
+---
+
+<article
+  id="exp-03"
+  class="lab-exp surface-card stack-md"
+  data-lab-widget="birthday"
+  aria-labelledby="exp-03-title"
+>
+  <header class="exp-head">
+    <div class="exp-meta mono text-muted">
+      <span>03 · COMBINATORIAL PROBABILITY</span>
+      <span>SURPRISING · ~2 MIN</span>
+    </div>
+    <h2 id="exp-03-title" class="exp-title">The Birthday Paradox</h2>
+    <p class="exp-sub text-muted">
+      How many people need to be in a room before two share a birthday?
+    </p>
+  </header>
+
+  <div class="challenge-box stack-sm" data-bday-challenge>
+    <p class="challenge-q">
+      How many randomly selected people do you think are needed for at least a{' '}
+      <strong>50%</strong> chance that two share a birthday?
+    </p>
+    <form class="guess-form" data-bday-guess-form>
+      <input
+        type="number"
+        min="2"
+        max="365"
+        placeholder="Your guess (e.g. 183)"
+        class="lab-input mono"
+        data-bday-guess-input
+        aria-label="Guess how many people are needed for a 50% shared birthday chance"
+        required
+      />
+      <button type="submit" class="lab-btn lab-btn--primary mono"> Lock in guess </button>
+    </form>
+    <p class="mono text-muted quiz-feedback" data-bday-feedback aria-live="polite"></p>
+  </div>
+
+  <div class="bday-explorer stack-md" data-bday-explorer hidden>
+    <label class="slider-field">
+      <span class="row-between mono">
+        <span>People in the room (n)</span>
+        <strong data-bday-n-val>23 people</strong>
+      </span>
+      <input
+        type="range"
+        min="2"
+        max="100"
+        step="1"
+        value="23"
+        data-bday-n
+        aria-label="Number of people in the room"
+      />
+    </label>
+
+    <div class="exp-actions">
+      <button type="button" class="lab-btn lab-btn--primary mono" data-bday-run="1">
+        Run simulation
+      </button>
+      <button type="button" class="lab-btn mono" data-bday-run="100">
+        Run 100 trials
+      </button>
+      <button type="button" class="lab-btn mono" data-bday-run="1000">
+        Run 1,000 trials
+      </button>
+      <button type="button" class="lab-btn mono" data-bday-reset>Reset</button>
+    </div>
+
+    <div class="bday-stats mono" aria-live="polite">
+      <div class="stat-pill">
+        <span class="text-muted">Theoretical P(shared)</span>
+        <strong class="stat-big" data-bday-theory>50.73%</strong>
+      </div>
+      <div class="stat-pill">
+        <span class="text-muted">Simulated rate</span>
+        <strong data-bday-sim-rate>—</strong>
+      </div>
+      <div class="stat-pill">
+        <span class="text-muted">Trials run</span>
+        <strong data-bday-trials>0</strong>
+      </div>
+      <div class="stat-pill">
+        <span class="text-muted">Last room</span>
+        <strong data-bday-last>Ready</strong>
+      </div>
+    </div>
+
+    <div
+      class="people-grid"
+      data-bday-people
+      aria-label="Simulated people in the room; matching birthdays are highlighted"
+    >
+    </div>
+
+    <div class="bday-chart-wrap stack-sm">
+      <div class="row-between mono" style="font-size: 11px">
+        <span class="text-muted">P(shared birthday) for n = 2..100</span>
+        <span class="text-muted">Dashed line: 50% · Dot: n = 23 (50.7%)</span>
+      </div>
+      <svg
+        class="bday-svg"
+        viewBox="0 0 420 140"
+        role="img"
+        aria-label="Probability curve of at least one shared birthday from 2 to 100 people"
+        data-bday-svg
+      >
+        <line x1="30" y1="70" x2="405" y2="70" class="chart-ref"></line>
+        <text x="4" y="73" class="chart-lbl">50%</text>
+        <text x="4" y="16" class="chart-lbl">100%</text>
+        <text x="8" y="128" class="chart-lbl">0%</text>
+        <path d="" class="chart-curve" data-bday-curve></path>
+        <circle cx="0" cy="0" r="4" class="chart-dot-23" data-bday-dot-23></circle>
+        <circle cx="0" cy="0" r="4.5" class="chart-dot-cur" data-bday-dot-cur></circle>
+      </svg>
+    </div>
+
+    <details class="math-details">
+      <summary class="mono">Reveal the mathematics</summary>
+      <div class="math-body stack-sm">
+        <p>
+          With <strong>23 people</strong>, there are{' '}
+          <strong>23 × 22 / 2 = 253 pairs</strong> of people, each of which could share a birthday.
+          It is easier to compute the probability that <em>nobody</em> shares a birthday and
+          subtract from 1 (assuming 365 equally likely days, no leap years).
+        </p>
+        <p class="mono math-formula">
+          P(shared) = 1 − (365/365) × (364/365) × … × ((365 − n + 1)/365)
+        </p>
+      </div>
+    </details>
+  </div>
+</article>
+
+<style>
+  .guess-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .lab-input {
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-size: var(--text-mono);
+    min-width: 190px;
+  }
+
+  .bday-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: var(--space-2);
+  }
+
+  .people-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    min-height: 44px;
+  }
+
+  :global(.person-dot) {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  :global(.person-dot.is-match) {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    transform: scale(1.14);
+  }
+
+  .bday-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+  }
+
+  .chart-ref {
+    stroke: var(--border-strong);
+    stroke-dasharray: 4 3;
+    stroke-width: 1;
+  }
+
+  .chart-lbl {
+    fill: var(--text-muted);
+    font-size: 9px;
+    font-family: var(--font-mono);
+  }
+
+  .chart-curve {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  .chart-dot-23 {
+    fill: var(--bg);
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  .chart-dot-cur {
+    fill: var(--accent);
+  }
+</style>

@@ -1,0 +1,219 @@
+---
+
+---
+
+<article
+  id="exp-02"
+  class="lab-exp surface-card stack-md"
+  data-lab-widget="monty"
+  aria-labelledby="exp-02-title"
+>
+  <header class="exp-head">
+    <div class="exp-meta mono text-muted">
+      <span>02 · CONDITIONAL PROBABILITY</span>
+      <span>CLASSIC · ~2 MIN</span>
+    </div>
+    <h2 id="exp-02-title" class="exp-title">The Monty Hall Paradox</h2>
+    <p class="exp-sub text-muted">
+      Three doors. One prize. One decision that challenges your intuition.
+    </p>
+  </header>
+
+  <p class="mono text-muted monty-prompt" data-monty-prompt aria-live="polite">
+    Step 1: Pick one of the three doors.
+  </p>
+
+  <div class="doors-row" role="group" aria-label="Three Monty Hall doors">
+    {
+      [0, 1, 2].map((d) => (
+        <button
+          type="button"
+          class="door-card"
+          data-monty-door={d}
+          aria-label={`Door ${d + 1}`}
+        >
+          <span class="door-num mono">DOOR {d + 1}</span>
+          <span class="door-icon" data-monty-icon={d} aria-hidden="true">
+            ?
+          </span>
+          <span class="door-tag mono text-muted" data-monty-tag={d}>
+            Closed
+          </span>
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="monty-decision" data-monty-decision hidden>
+    <button type="button" class="lab-btn lab-btn--primary mono" data-monty-stay>
+      STAY with Door <span data-monty-stay-num>1</span>
+    </button>
+    <button type="button" class="lab-btn lab-btn--primary mono" data-monty-switch>
+      SWITCH to Door <span data-monty-switch-num>2</span>
+    </button>
+  </div>
+
+  <div class="exp-actions">
+    <button type="button" class="lab-btn mono" data-monty-replay>New round</button>
+    <button type="button" class="lab-btn mono" data-monty-sim="100">
+      Simulate 100
+    </button>
+    <button type="button" class="lab-btn mono" data-monty-sim="1000">
+      Simulate 1,000
+    </button>
+    <button type="button" class="lab-btn mono" data-monty-sim="10000">
+      Simulate 10,000
+    </button>
+    <button type="button" class="lab-btn mono" data-monty-reset>Reset stats</button>
+  </div>
+
+  <div class="monty-stats stack-sm" aria-live="polite">
+    <div class="row-between mono" style="font-size: var(--text-mono)">
+      <span>Total games: <strong data-monty-total>0</strong></span>
+      <span class="text-muted">Theoretical: Stay 33.3% · Switch 66.7%</span>
+    </div>
+
+    <div class="bar-row">
+      <div class="row-between mono" style="font-size: 12px">
+        <span>Stay wins (<span data-monty-stay-counts>0 / 0</span>)</span>
+        <strong data-monty-stay-pct>0.0%</strong>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill bar-stay" data-monty-stay-bar style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="bar-row">
+      <div class="row-between mono" style="font-size: 12px">
+        <span>Switch wins (<span data-monty-switch-counts>0 / 0</span>)</span>
+        <strong data-monty-switch-pct>0.0%</strong>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill bar-switch" data-monty-switch-bar style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <details class="math-details">
+    <summary class="mono">Reveal the mathematics</summary>
+    <div class="math-body stack-sm">
+      <p>
+        Your initial pick has a <strong>1/3</strong> chance of hiding the prize and a{' '}
+        <strong>2/3</strong> chance of hiding a goat. Because the host knows where the prize
+        is and always reveals a goat behind an unselected door, switching wins whenever your
+        original pick was wrong — a full <strong>2/3</strong> of the time.
+      </p>
+      <pre
+        class="mono math-tree">
+Initial pick (1/3 Prize) ──▶ Host reveals goat ──▶ STAY wins (1/3) | SWITCH loses
+Initial pick (2/3 Goat)  ──▶ Host reveals other goat ──▶ SWITCH wins (2/3) | STAY loses</pre>
+    </div>
+  </details>
+</article>
+
+<style>
+  .monty-prompt {
+    margin: 0;
+    font-size: var(--text-mono);
+  }
+
+  .doors-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .door-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 136px;
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    transition:
+      transform 160ms var(--ease-standard),
+      border-color 160ms ease,
+      background-color 160ms ease;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    &.is-picked {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+
+    &.is-revealed-goat {
+      opacity: 0.72;
+      background: var(--surface);
+    }
+
+    &.is-winner {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+    }
+  }
+
+  .door-num,
+  .door-tag {
+    font-size: 11px;
+  }
+
+  .door-icon {
+    font-size: 1.75rem;
+    line-height: 1;
+    font-family: var(--font-mono);
+  }
+
+  .monty-decision {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .bar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .bar-track {
+    height: 10px;
+    border-radius: var(--radius-full);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    transition: width 260ms var(--ease-standard);
+  }
+
+  .bar-stay {
+    background: var(--text-muted);
+  }
+
+  .bar-switch {
+    background: var(--accent);
+  }
+
+  .math-tree {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    overflow-x: auto;
+  }
+</style>

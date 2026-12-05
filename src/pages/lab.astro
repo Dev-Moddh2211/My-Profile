@@ -1,49 +1,150 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import BayesWidget from '@/components/lab/BayesWidget.astro';
+import MontyHallWidget from '@/components/lab/MontyHallWidget.astro';
+import BirthdayWidget from '@/components/lab/BirthdayWidget.astro';
 import NimWidget from '@/components/lab/NimWidget.astro';
+import Make24Widget from '@/components/lab/Make24Widget.astro';
+
+const EXPERIMENTS = [
+  {
+    id: 'exp-01',
+    num: '01',
+    title: 'The 8.33% Problem',
+    topic: 'Probability',
+    difficulty: 'Intermediate',
+    time: '~3 min',
+    question: 'Can a test be 90% accurate and still be wrong most of the time?',
+  },
+  {
+    id: 'exp-02',
+    num: '02',
+    title: 'The Monty Hall Paradox',
+    topic: 'Conditional Probability',
+    difficulty: 'Classic',
+    time: '~2 min',
+    question: 'Should you switch doors after the host reveals a goat?',
+  },
+  {
+    id: 'exp-03',
+    num: '03',
+    title: 'The Birthday Paradox',
+    topic: 'Combinatorics',
+    difficulty: 'Surprising',
+    time: '~2 min',
+    question: 'How many people do you need before a shared birthday becomes likely?',
+  },
+  {
+    id: 'exp-04',
+    num: '04',
+    title: 'Beat the Bot: Nim',
+    topic: 'Game Theory',
+    difficulty: 'Strategy',
+    time: '~3 min',
+    question: 'Can you outsmart a computer using nothing but XOR?',
+  },
+  {
+    id: 'exp-05',
+    num: '05',
+    title: 'Make 24',
+    topic: 'Arithmetic & Search',
+    difficulty: 'Puzzle',
+    time: '~3 min',
+    question: 'Can you combine four numbers to make exactly 24?',
+  },
+];
 ---
 
 <BaseLayout
-  title="Lab"
-  description="Interactive probability, game-theory, and ML experiments by Dev Ashishkumar Moddh."
+  title="The Curiosity Lab"
+  description="Small experiments. Strange results. Beautiful mathematics — interactive probability, game theory, and arithmetic puzzles by Dev Ashishkumar Moddh."
 >
   <section class="section">
     <div class="container stack-lg">
       <header class="page-head stack-sm">
-        <span class="mono text-muted">Index / Lab</span>
-        <h1>Interactive Lab</h1>
+        <div class="row-between" style="flex-wrap: wrap; gap: 8px;">
+          <span class="mono text-muted">Index / Lab</span>
+          <span class="mono text-muted lab-progress" data-lab-progress aria-live="polite">
+            0 / 5 explored
+          </span>
+        </div>
+        <h1>The Curiosity Lab</h1>
+        <p class="lab-subtitle">
+          Small experiments. Strange results. Beautiful mathematics.
+        </p>
         <p class="text-muted">
-          Small, self-contained experiments in probability and combinatorial game theory.
+          Some mathematical truths are genuinely counterintuitive. Try the experiments
+          below, trust your intuition, and see what happens when mathematics takes over.
         </p>
       </header>
 
+      <nav class="exp-index" aria-label="Experiments index">
+        {
+          EXPERIMENTS.map((exp) => (
+            <a class="exp-index-row" href={`#${exp.id}`}>
+              <span class="exp-idx-num mono text-muted">{exp.num}</span>
+              <div class="exp-idx-main">
+                <span class="exp-idx-title">{exp.title}</span>
+                <span class="exp-idx-q text-muted">{exp.question}</span>
+              </div>
+              <span class="exp-idx-meta mono text-muted">
+                {exp.topic} · {exp.difficulty} · {exp.time}
+              </span>
+            </a>
+          ))
+        }
+      </nav>
+
       <BayesWidget />
+      <MontyHallWidget />
+      <BirthdayWidget />
       <NimWidget />
+      <Make24Widget />
     </div>
   </section>
 </BaseLayout>
 
 <script>
   const widgets = document.querySelectorAll<HTMLElement>('[data-lab-widget]');
+  const progressEl = document.querySelector<HTMLElement>('[data-lab-progress]');
+  const explored = new Set<string>();
+
+  window.addEventListener('lab:explored', (e) => {
+    const id = (e as CustomEvent<{ id?: string }>).detail?.id;
+    if (!id) return;
+    explored.add(id);
+    if (progressEl) {
+      progressEl.textContent = `${explored.size} / 5 explored`;
+    }
+  });
+
   const hydrate = (el: HTMLElement) => {
     const kind = el.dataset.labWidget;
     if (kind === 'bayes') {
       void import('@/scripts/lab-bayes').then((m) => m.initBayesWidget(el));
+    } else if (kind === 'monty') {
+      void import('@/scripts/lab-monty').then((m) => m.initMontyWidget(el));
+    } else if (kind === 'birthday') {
+      void import('@/scripts/lab-birthday').then((m) => m.initBirthdayWidget(el));
     } else if (kind === 'nim') {
       void import('@/scripts/lab-nim').then((m) => m.initNimWidget(el));
+    } else if (kind === 'make24') {
+      void import('@/scripts/lab-make24').then((m) => m.initMake24Widget(el));
     }
   };
 
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          hydrate(entry.target as HTMLElement);
-          io.unobserve(entry.target);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            hydrate(entry.target as HTMLElement);
+            io.unobserve(entry.target);
+          }
         }
-      }
-    });
+      },
+      { rootMargin: '180px 0px' }
+    );
     widgets.forEach((w) => io.observe(w));
   } else {
     widgets.forEach(hydrate);
@@ -53,5 +154,175 @@ import NimWidget from '@/components/lab/NimWidget.astro';
 <style>
   .page-head {
     padding-top: var(--space-6);
+  }
+
+  .lab-subtitle {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--text);
+  }
+
+  .lab-progress {
+    font-size: var(--text-mono);
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+  }
+
+  .exp-index {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border);
+  }
+
+  .exp-index-row {
+    display: grid;
+    grid-template-columns: 34px 1fr auto;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: 0.7rem 0.35rem;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 130ms ease;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--surface);
+    }
+  }
+
+  .exp-idx-num,
+  .exp-idx-meta {
+    font-size: 11px;
+  }
+
+  .exp-idx-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .exp-idx-title {
+    font-weight: 600;
+  }
+
+  .exp-idx-q {
+    font-size: 13px;
+  }
+
+  @media (max-width: 720px) {
+    .exp-index-row {
+      grid-template-columns: 28px 1fr;
+    }
+
+    .exp-idx-meta {
+      grid-column: 2;
+    }
+  }
+
+  /* Shared Lab Experiment Styles */
+  :global(.lab-exp) {
+    padding: var(--space-5);
+    scroll-margin-top: 64px;
+  }
+
+  :global(.exp-head) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  :global(.exp-meta) {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  :global(.exp-title) {
+    margin: 0;
+    font-size: 1.35rem;
+    letter-spacing: -0.015em;
+  }
+
+  :global(.exp-sub) {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  :global(.exp-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  :global(.lab-btn) {
+    padding: 0.42rem 0.78rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-size: var(--text-mono);
+    cursor: pointer;
+    transition:
+      border-color 140ms ease,
+      background-color 140ms ease,
+      transform 120ms ease;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      border-color: var(--accent);
+    }
+
+    &:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    &.is-active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+    }
+  }
+
+  :global(.lab-btn--primary) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  }
+
+  :global(.math-details) {
+    border-top: 1px solid var(--border);
+    padding-top: var(--space-3);
+
+    summary {
+      cursor: pointer;
+      font-size: var(--text-mono);
+      color: var(--text-muted);
+    }
+
+    summary:hover {
+      color: var(--text);
+    }
+  }
+
+  :global(.math-body) {
+    padding-top: var(--space-3);
+    font-size: 0.93rem;
+  }
+
+  :global(.math-formula) {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 12px;
   }
 </style>

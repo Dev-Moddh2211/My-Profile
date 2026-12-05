@@ -1,97 +1,163 @@
+import { buildDeterministicGrid, computeBayes } from '../lib/lab/bayes';
+
+const PRESETS: Record<string, { sens: number; spec: number; prev: number }> = {
+  original: { sens: 90, spec: 90, prev: 100 },
+  accurate: { sens: 99, spec: 99, prev: 100 },
+  rare: { sens: 95, spec: 95, prev: 500 },
+  common: { sens: 90, spec: 90, prev: 10 },
+};
+
+const PRESET_ORDER = ['original', 'accurate', 'rare', 'common'];
+
 export function initBayesWidget(root: HTMLElement): void {
-  const sensRange = root.querySelector<HTMLInputElement>('[data-bayes="sens-range"]');
-  const sensNum = root.querySelector<HTMLInputElement>('[data-bayes="sens-num"]');
-  const specRange = root.querySelector<HTMLInputElement>('[data-bayes="spec-range"]');
-  const specNum = root.querySelector<HTMLInputElement>('[data-bayes="spec-num"]');
-  const prevRange = root.querySelector<HTMLInputElement>('[data-bayes="prev-range"]');
-  const prevNum = root.querySelector<HTMLInputElement>('[data-bayes="prev-num"]');
-  const presetBtn = root.querySelector<HTMLButtonElement>('[data-bayes="preset"]');
-  const outputEl = root.querySelector<HTMLElement>('[data-bayes="output"]');
-  const canvas = root.querySelector<HTMLCanvasElement>('[data-bayes="canvas"]');
+  const explorer = root.querySelector<HTMLElement>('[data-bayes-explorer]');
+  const feedback = root.querySelector<HTMLElement>('[data-bayes-feedback]');
+  const guessBtns = Array.from(
+    root.querySelectorAll<HTMLButtonElement>('[data-bayes-guess]')
+  );
 
-  if (
-    !sensRange ||
-    !sensNum ||
-    !specRange ||
-    !specNum ||
-    !prevRange ||
-    !prevNum ||
-    !outputEl ||
-    !canvas
-  ) {
-    return;
+  const sensInput = root.querySelector<HTMLInputElement>('[data-bayes-sens]');
+  const specInput = root.querySelector<HTMLInputElement>('[data-bayes-spec]');
+  const prevInput = root.querySelector<HTMLInputElement>('[data-bayes-prev]');
+
+  const sensVal = root.querySelector<HTMLElement>('[data-bayes-sens-val]');
+  const specVal = root.querySelector<HTMLElement>('[data-bayes-spec-val]');
+  const prevVal = root.querySelector<HTMLElement>('[data-bayes-prev-val]');
+
+  const ppvEl = root.querySelector<HTMLElement>('[data-bayes-ppv]');
+  const tpEl = root.querySelector<HTMLElement>('[data-bayes-tp]');
+  const fpEl = root.querySelector<HTMLElement>('[data-bayes-fp]');
+  const fnEl = root.querySelector<HTMLElement>('[data-bayes-fn]');
+  const tnEl = root.querySelector<HTMLElement>('[data-bayes-tn]');
+
+  const legTp = root.querySelector<HTMLElement>('[data-bayes-leg-tp]');
+  const legFp = root.querySelector<HTMLElement>('[data-bayes-leg-fp]');
+  const legFn = root.querySelector<HTMLElement>('[data-bayes-leg-fn]');
+  const legTn = root.querySelector<HTMLElement>('[data-bayes-leg-tn]');
+
+  const roundingNote = root.querySelector<HTMLElement>('[data-bayes-rounding]');
+  const gridEl = root.querySelector<HTMLElement>('[data-bayes-grid]');
+  const presetBtns = Array.from(
+    root.querySelectorAll<HTMLButtonElement>('[data-bayes-preset]')
+  );
+  const nextBtn = root.querySelector<HTMLButtonElement>('[data-bayes-next]');
+  const resetBtn = root.querySelector<HTMLButtonElement>('[data-bayes-reset]');
+
+  if (!explorer || !gridEl || !sensInput || !specInput || !prevInput) return;
+
+  let presetIdx = 0;
+
+  // Build 1,000 cells once and update data-cat deterministically on change
+  const cells: HTMLSpanElement[] = [];
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 1000; i++) {
+    const cell = document.createElement('span');
+    cell.className = 'pop-cell';
+    cell.dataset.cat = 'tn';
+    cells.push(cell);
+    frag.appendChild(cell);
   }
+  gridEl.appendChild(frag);
 
-  const ctx = canvas.getContext('2d');
+  const render = () => {
+    const sens = Number(sensInput.value);
+    const spec = Number(specInput.value);
+    const prev = Number(prevInput.value);
 
-  const draw = () => {
-    const sens = Math.min(100, Math.max(1, Number(sensNum.value) || 90)) / 100;
-    const spec = Math.min(100, Math.max(1, Number(specNum.value) || 90)) / 100;
-    const oneIn = Math.min(1000, Math.max(2, Number(prevNum.value) || 100));
+    if (sensVal) sensVal.textContent = `${sens}%`;
+    if (specVal) specVal.textContent = `${spec}%`;
+    if (prevVal) prevVal.textContent = `1 in ${prev}`;
 
-    const total = 1000;
-    const sick = Math.max(1, Math.round(total / oneIn));
-    const healthy = total - sick;
+    const res = computeBayes({
+      populationSize: 1000,
+      prevalenceDenominator: prev,
+      sensitivityPct: sens,
+      specificityPct: spec,
+    });
 
-    const tp = Math.round(sick * sens);
-    const fn = sick - tp;
-    const tn = Math.round(healthy * spec);
-    const fp = healthy - tn;
+    if (ppvEl) ppvEl.textContent = `${res.ppvExactPct.toFixed(2)}%`;
+    if (tpEl) tpEl.textContent = String(res.tp);
+    if (fpEl) fpEl.textContent = String(res.fp);
+    if (fnEl) fnEl.textContent = String(res.fn);
+    if (tnEl) tnEl.textContent = String(res.tn);
 
-    const totalPos = tp + fp;
-    const exactPct = totalPos > 0 ? ((tp / totalPos) * 100).toFixed(2) : '0.00';
+    if (legTp) legTp.textContent = String(res.tp);
+    if (legFp) legFp.textContent = String(res.fp);
+    if (legFn) legFn.textContent = String(res.fn);
+    if (legTn) legTn.textContent = String(res.tn);
 
-    outputEl.textContent = `Of ${totalPos} positive results, ${tp} are real: ${exactPct}%`;
+    if (roundingNote) roundingNote.hidden = !res.hasFractionalRounding;
 
-    if (!ctx) return;
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-
-    const cols = 40;
-    const rows = 25;
-    const cellW = w / cols;
-    const cellH = h / rows;
-    const r = Math.min(cellW, cellH) * 0.34;
-    const isDark = document.documentElement.dataset.theme === 'dark';
-
-    const colors: string[] = [];
-    for (let i = 0; i < tp; i++) colors.push('#2563EB');
-    for (let i = 0; i < fp; i++) colors.push('#F59E0B');
-    for (let i = 0; i < fn; i++) colors.push('#EF4444');
-    while (colors.length < total) colors.push(isDark ? '#333333' : '#D6D6D2');
-
-    for (let idx = 0; idx < total; idx++) {
-      const col = idx % cols;
-      const row = Math.floor(idx / cols);
-      ctx.beginPath();
-      ctx.arc(col * cellW + cellW / 2, row * cellH + cellH / 2, r, 0, Math.PI * 2);
-      ctx.fillStyle = colors[idx];
-      ctx.fill();
+    const cats = buildDeterministicGrid(res);
+    for (let i = 0; i < cells.length; i++) {
+      const nextCat = cats[i] ?? 'tn';
+      if (cells[i].dataset.cat !== nextCat) {
+        cells[i].dataset.cat = nextCat;
+      }
     }
   };
 
-  const syncPair = (range: HTMLInputElement, num: HTMLInputElement) => {
-    range.addEventListener('input', () => {
-      num.value = range.value;
-      draw();
-    });
-    num.addEventListener('input', () => {
-      range.value = num.value;
-      draw();
-    });
+  const applyPreset = (name: string) => {
+    const p = PRESETS[name] ?? PRESETS.original;
+    sensInput.value = String(p.sens);
+    specInput.value = String(p.spec);
+    prevInput.value = String(p.prev);
+    presetBtns.forEach((b) =>
+      b.classList.toggle('is-active', b.dataset.bayesPreset === name)
+    );
+    render();
   };
 
-  syncPair(sensRange, sensNum);
-  syncPair(specRange, specNum);
-  syncPair(prevRange, prevNum);
+  const revealExplorer = () => {
+    explorer.hidden = false;
+    window.dispatchEvent(new CustomEvent('lab:explored', { detail: { id: 'exp-01' } }));
+  };
 
-  presetBtn?.addEventListener('click', () => {
-    sensRange.value = sensNum.value = '90';
-    specRange.value = specNum.value = '90';
-    prevRange.value = prevNum.value = '100';
-    draw();
+  guessBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.bayesGuess;
+      guessBtns.forEach((b) => {
+        b.classList.remove('is-correct', 'is-wrong');
+        if (b.dataset.bayesGuess === '8.33') b.classList.add('is-correct');
+        else if (b === btn) b.classList.add('is-wrong');
+      });
+      if (feedback) {
+        feedback.textContent =
+          val === '8.33'
+            ? 'Spot on: 9 / (9 + 99) = 8.33%. Explore the 1,000-person grid below.'
+            : `You guessed ${val}%. The exact answer is 8.33% — here is why:`;
+      }
+      revealExplorer();
+    });
   });
 
-  draw();
+  [sensInput, specInput, prevInput].forEach((inp) => {
+    inp.addEventListener('input', () => {
+      presetBtns.forEach((b) => b.classList.remove('is-active'));
+      render();
+      revealExplorer();
+    });
+  });
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const name = btn.dataset.bayesPreset ?? 'original';
+      presetIdx = Math.max(0, PRESET_ORDER.indexOf(name));
+      applyPreset(name);
+      revealExplorer();
+    });
+  });
+
+  nextBtn?.addEventListener('click', () => {
+    presetIdx = (presetIdx + 1) % PRESET_ORDER.length;
+    applyPreset(PRESET_ORDER[presetIdx]);
+    revealExplorer();
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    presetIdx = 0;
+    applyPreset('original');
+  });
+
+  render();
 }

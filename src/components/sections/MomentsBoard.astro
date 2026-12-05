@@ -281,7 +281,7 @@ const optimized = await Promise.all(
     }
 
     .cork-runway {
-      min-height: calc(var(--board-expanded-height) + 38svh);
+      min-height: calc(var(--board-expanded-height) + 46svh);
     }
 
     .cork-sticky {
@@ -294,20 +294,13 @@ const optimized = await Promise.all(
       width: min(calc(100vw - 32px), var(--board-expanded-max));
       height: var(--board-expanded-height);
       flex-shrink: 0;
-      transform: translateY(calc((1 - var(--p, 0)) * 32px))
-        scale(calc(var(--rest, 0.6) + (1 - var(--rest, 0.6)) * var(--p, 0)))
-        rotate(calc((1 - var(--p, 0)) * 1.5deg));
-      transition: transform 60ms linear;
+      transform: translate3d(0, var(--ty, 28px), 0) scale(var(--scale, var(--rest, 0.6)))
+        rotate(var(--rot, 1.2deg));
+      will-change: transform;
     }
 
     .corkboard-exit {
-      transform-origin: center bottom;
-      transform: scale(calc(1 - var(--exit, 0) * (1 - var(--rest, 0.6))))
-        rotate(calc(var(--exit, 0) * -1.5deg));
-      opacity: calc(1 - var(--exit, 0) * 0.25);
-      transition:
-        transform 60ms linear,
-        opacity 60ms linear;
+      opacity: var(--board-opacity, 1);
     }
   }
 
