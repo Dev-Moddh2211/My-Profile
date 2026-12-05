@@ -281,13 +281,13 @@ const optimized = await Promise.all(
     }
 
     .cork-runway {
-      min-height: calc(var(--board-expanded-height) + 26svh);
+      min-height: calc(var(--board-expanded-height) * var(--slot-scale, 1) + 26svh);
     }
 
     .cork-sticky {
       position: sticky;
       top: calc(var(--nav-h) + 12px);
-      height: var(--board-expanded-height);
+      height: calc(var(--board-expanded-height) * var(--slot-scale, 1));
     }
 
     .corkboard-frame {

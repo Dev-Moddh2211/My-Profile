@@ -14,6 +14,10 @@ const ProjectSchema = z.object({
   featured: z.boolean(),
   status: z.enum(['confirmed', 'pending']).default('confirmed'),
   summary: z.string(),
+  image: z.string().optional(),
+  imageAlt: z.string().optional(),
+  imageWidth: z.number().optional(),
+  imageHeight: z.number().optional(),
   metric: z.string().optional(),
   tech: z.array(z.string()).min(1),
   highlights: z.array(HighlightItemSchema).min(1),
@@ -108,6 +112,11 @@ const RAW_PROJECTS: Project[] = [
     category: 'Systems',
     featured: true,
     status: 'confirmed',
+    image: '/images/projects/code-arena.png',
+    imageWidth: 2880,
+    imageHeight: 1800,
+    imageAlt:
+      'Code Arena online judge showing a problem statement beside the Monaco coding workspace and test cases.',
     metric: '4 languages · Docker sandbox · 50+ test suite',
     repoUrl: 'https://github.com/Dev-Moddh2211/Code_Arena',
     summary:
@@ -244,6 +253,11 @@ const RAW_PROJECTS: Project[] = [
     category: 'ML',
     featured: true,
     status: 'confirmed',
+    image: '/images/projects/mutual-fund-dashboard.png',
+    imageWidth: 2700,
+    imageHeight: 1538,
+    imageAlt:
+      'Mutual fund investment intelligence dashboard showing screened stocks, machine learning metrics, and pipeline results.',
     liveUrl: 'https://stock-selector-ml.vercel.app/#export',
     summary:
       'Investment intelligence platform that screens Indian equities and compares machine-learning strategies, with SHAP explanations, stock archetypes, outlier detection, and an interactive dashboard.',

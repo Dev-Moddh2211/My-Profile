@@ -159,6 +159,17 @@ const [emailUser, emailDomain] = SITE.email.split('@');
                   )}
                 </div>
               </div>
+              {project.image && (
+                <img
+                  class="project-preview"
+                  src={project.image}
+                  alt={project.imageAlt ?? ''}
+                  width={project.imageWidth ?? 1440}
+                  height={project.imageHeight ?? 900}
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
               <h3 class="proj-title">
                 {project.title}
                 {isDev && project.status === 'pending' && (
@@ -377,35 +388,31 @@ const [emailUser, emailDomain] = SITE.email.split('@');
               computer science, mathematics, and artificial intelligence.
             </p>
           </header>
-          <table class="coursework-table">
-            <thead>
-              <tr>
-                <th scope="col">Course</th>
-                <th scope="col">Grade</th>
-                <th scope="col">Relevance</th>
-              </tr>
-            </thead>
-            <tbody>
-              {
-                RELEVANT_COURSEWORK.map((item) => (
-                  <tr>
-                    <td class="coursework-name">{item.course}</td>
-                    <td>
-                      <span
-                        class:list={[
-                          'mono-badge',
-                          item.grade === 'A+' && 'mono-badge--accent',
-                        ]}
-                      >
-                        {item.grade}
-                      </span>
-                    </td>
-                    <td class="coursework-relevance">{item.relevance}</td>
-                  </tr>
-                ))
-              }
-            </tbody>
-          </table>
+          <ol class="coursework-list" aria-label="Course grades">
+            {
+              RELEVANT_COURSEWORK.map((item, index) => (
+                <li
+                  class="coursework-item"
+                  data-course-reveal
+                  style={`--course-order:${index}`}
+                >
+                  <span class="coursework-index mono" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span class="coursework-name">{item.course}</span>
+                  <span
+                    class:list={[
+                      'coursework-grade mono',
+                      item.grade === 'A+' && 'coursework-grade--top',
+                    ]}
+                    aria-label={`Grade ${item.grade}`}
+                  >
+                    {item.grade}
+                  </span>
+                </li>
+              ))
+            }
+          </ol>
         </section>
       </article>
 
@@ -654,6 +661,17 @@ const [emailUser, emailDomain] = SITE.email.split('@');
     font-size: var(--text-sm);
   }
 
+  .project-preview {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 32rem;
+    object-fit: contain;
+    object-position: left center;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+  }
+
   .tech-chips {
     list-style: none;
     padding: 0;
@@ -739,69 +757,82 @@ const [emailUser, emailDomain] = SITE.email.split('@');
     font-size: var(--text-sm);
   }
 
-  .coursework-table {
-    width: 100%;
-    table-layout: fixed;
-    border-collapse: collapse;
-    font-size: var(--text-xs);
+  .coursework-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
   }
 
-  .coursework-table th,
-  .coursework-table td {
-    padding: 0.55rem 0.5rem;
+  .coursework-item {
+    min-width: 0;
+    min-height: 3.65rem;
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0.65rem 0.8rem;
+    border-right: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
-    text-align: left;
-    vertical-align: middle;
-    overflow-wrap: anywhere;
+    opacity: 1;
+    transform: none;
   }
 
-  .coursework-table th {
-    color: var(--text-secondary);
-    font-family: var(--font-mono);
+  .coursework-item[data-course-reveal='pending'] {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  .coursework-item[data-course-reveal='done'] {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 420ms ease,
+      transform 420ms cubic-bezier(0.2, 0.75, 0.25, 1);
+    transition-delay: calc(var(--course-order, 0) * 24ms);
+  }
+
+  .coursework-index {
+    color: var(--text-muted);
     font-size: var(--text-mono);
-    font-weight: 500;
-  }
-
-  .coursework-table th:nth-child(1) {
-    width: 43%;
-  }
-
-  .coursework-table th:nth-child(2) {
-    width: 14%;
-  }
-
-  .coursework-table th:nth-child(3) {
-    width: 43%;
   }
 
   .coursework-name {
+    font-size: var(--text-xs);
     font-weight: 500;
+    overflow-wrap: anywhere;
   }
 
-  .coursework-relevance {
+  .coursework-grade {
+    min-width: 2.35rem;
+    padding: 0.25rem 0.35rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xs);
     color: var(--text-secondary);
+    text-align: center;
+    font-size: var(--text-mono);
   }
 
-  @media (max-width: 520px) {
-    .coursework-table {
-      font-size: 11px;
-    }
+  .coursework-grade--top {
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+  }
 
-    .coursework-table th,
-    .coursework-table td {
-      padding: 0.5rem 0.3rem;
+  @media (max-width: 600px) {
+    .coursework-list {
+      grid-template-columns: 1fr;
     }
+  }
 
-    .coursework-table th:nth-child(1) {
-      width: 42%;
-    }
-
-    .coursework-table th:nth-child(2) {
-      width: 15%;
-    }
-
-    .coursework-table th:nth-child(3) {
-      width: 43%;
+  @media (prefers-reduced-motion: reduce) {
+    .coursework-item[data-course-reveal='pending'],
+    .coursework-item[data-course-reveal='done'] {
+      opacity: 1;
+      transform: none;
+      transition: none;
     }
   }
 

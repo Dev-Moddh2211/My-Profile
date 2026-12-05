@@ -98,17 +98,16 @@ export function initMomentsBoard(): void {
     const updateBreakout = () => {
       const r = runway.getBoundingClientRect();
       const vh = window.innerHeight || 900;
-      const total = Math.max(1, r.height - vh);
-
       const rawEntry = Math.max(0, Math.min(1, (vh * 0.92 - r.top) / (vh * 0.78)));
       const entryP = smoothstep(rawEntry);
 
       const scrolledPast = Math.max(0, -r.top);
-      const exitRatio = total > 0 ? scrolledPast / total : 0;
-      const rawExit = exitRatio > 0.25 ? Math.min(1, (exitRatio - 0.25) / 0.75) : 0;
+      const exitTravel = vh * 0.26;
+      const exitRatio = scrolledPast / exitTravel;
+      const rawExit = Math.min(1, exitRatio);
       const exitP = smoothstep(rawExit);
 
-      const exitTargetScale = Math.max(restScale, 0.72);
+      const exitTargetScale = restScale;
       const targetScale =
         exitP > 0
           ? 1 - (1 - exitTargetScale) * exitP
@@ -126,6 +125,7 @@ export function initMomentsBoard(): void {
       frame.style.setProperty('--ty', `${curTy.toFixed(2)}px`);
       frame.style.setProperty('--rot', `${curRot.toFixed(3)}deg`);
       frame.style.setProperty('--p', entryP.toFixed(3));
+      runway.style.setProperty('--slot-scale', (exitP > 0 ? curScale : 1).toFixed(4));
       exitEl?.style.setProperty('--exit', exitP.toFixed(3));
       exitEl?.style.setProperty('--board-opacity', (1 - exitP * 0.12).toFixed(3));
 
