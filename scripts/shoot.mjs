@@ -163,6 +163,7 @@ async function main() {
       const r = runway.getBoundingClientRect();
       return {
         top: r.top + window.scrollY,
+        travel: Math.max(1, r.height - (window.innerHeight || 900)),
         vh: window.innerHeight || 900,
       };
     });
@@ -181,7 +182,7 @@ async function main() {
           const exit = document.querySelector('.corkboard-exit');
           const r = frame ? frame.getBoundingClientRect() : null;
           return {
-            pct: Math.round(p * 100),
+            phase: `enter-${Math.round(p * 100)}%`,
             frameWidth: r ? Math.round(r.width) : 0,
             frameHeight: r ? Math.round(r.height) : 0,
             cssP: frame ? frame.style.getPropertyValue('--p') : '',
@@ -194,6 +195,33 @@ async function main() {
           path: path.join(OUT, `board-growth-${Math.round(pct * 100)}.png`),
         });
       }
+
+      // Exit shrink when scrolling past the runway
+      for (const ep of [0.7, 1]) {
+        const targetY = Math.round(runwayBox.top + runwayBox.travel * ep);
+        await page.evaluate((y) => window.scrollTo(0, y), targetY);
+        await page.waitForTimeout(220);
+        const bm = await page.evaluate((p) => {
+          const frame = document.querySelector('.corkboard-frame');
+          const exit = document.querySelector('.corkboard-exit');
+          const r = frame ? frame.getBoundingClientRect() : null;
+          return {
+            phase: `exit-${Math.round(p * 100)}%`,
+            frameWidth: r ? Math.round(r.width) : 0,
+            frameHeight: r ? Math.round(r.height) : 0,
+            cssP: frame ? frame.style.getPropertyValue('--p') : '',
+            cssExit: exit ? exit.style.getPropertyValue('--exit') : '',
+            expanded: document.documentElement.dataset.boardExpanded || 'false',
+          };
+        }, ep);
+        boardMeasurements.push(bm);
+        await page.screenshot({
+          path: path.join(OUT, `board-exit-${Math.round(ep * 100)}.png`),
+        });
+      }
+      // Restore to expanded state for wheel check
+      await page.evaluate((y) => window.scrollTo(0, y), runwayBox.top);
+      await page.waitForTimeout(150);
     }
 
     // Wheel scroll check while over board

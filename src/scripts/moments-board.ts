@@ -18,6 +18,7 @@ export function initMomentsBoard(): void {
     const expW = frame.offsetWidth || 1200;
     const rest = Math.min(1, Math.max(0.45, colW / expW));
     frame.style.setProperty('--rest', rest.toFixed(4));
+    exitEl?.style.setProperty('--rest', rest.toFixed(4));
   };
 
   updateRestScale();
@@ -88,10 +89,10 @@ export function initMomentsBoard(): void {
       const total = Math.max(1, r.height - vh);
       // Entry progress 0 -> 1 as runway enters viewport and sticks
       const entryP = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.72)));
-      // Exit progress 0 -> 1 in the last 25% of sticky travel
+      // Exit progress 0 -> 1 in the second half of sticky travel
       const scrolledPast = Math.max(0, -r.top);
       const exitRatio = total > 0 ? scrolledPast / total : 0;
-      const exitP = exitRatio > 0.75 ? Math.min(1, (exitRatio - 0.75) / 0.25) : 0;
+      const exitP = exitRatio > 0.45 ? Math.min(1, (exitRatio - 0.45) / 0.55) : 0;
 
       frame.style.setProperty('--p', entryP.toFixed(3));
       exitEl?.style.setProperty('--exit', exitP.toFixed(3));
@@ -100,8 +101,9 @@ export function initMomentsBoard(): void {
       document.documentElement.dataset.boardExpanded = expanded ? 'true' : 'false';
 
       if (blurOverlay) {
-        blurOverlay.style.opacity =
-          expanded && entryP > 0.3 ? ((entryP - 0.3) * 0.95).toFixed(3) : '0';
+        const blurAmt =
+          expanded && entryP > 0.3 ? (entryP - 0.3) * (1 - exitP) * 0.95 : 0;
+        blurOverlay.style.opacity = Math.max(0, blurAmt).toFixed(3);
       }
     };
 

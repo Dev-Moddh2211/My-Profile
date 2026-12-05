@@ -46,6 +46,7 @@ const optimized = await Promise.all(
         <div
           class="moments-board"
           data-moments-board
+          style={`background-image:url(${corkTile.src});`}
           tabindex="0"
           role="region"
           aria-label="Interactive corkboard photo gallery. Drag to pan, Ctrl or Cmd plus scroll to zoom, click a photo to enlarge."
@@ -88,11 +89,7 @@ const optimized = await Promise.all(
             </div>
           </div>
 
-          <div
-            class="moments-canvas"
-            data-moments-canvas
-            style={`background-image:url(${corkTile.src});`}
-          >
+          <div class="moments-canvas" data-moments-canvas>
             {
               optimized.map((p, idx) => (
                 <button
@@ -252,8 +249,10 @@ const optimized = await Promise.all(
     }
 
     .corkboard-exit {
-      transform: scale(calc(1 - var(--exit, 0) * 0.08));
-      opacity: calc(1 - var(--exit, 0) * 0.3);
+      transform: translateY(calc(var(--exit, 0) * -24px))
+        scale(calc(1 - var(--exit, 0) * (1 - var(--rest, 0.6))))
+        rotate(calc(var(--exit, 0) * -1.5deg));
+      opacity: calc(1 - var(--exit, 0) * 0.25);
       transition:
         transform 60ms linear,
         opacity 60ms linear;
@@ -266,6 +265,8 @@ const optimized = await Promise.all(
     height: 100%;
     border-radius: 4px;
     background-color: #b98b57;
+    background-repeat: repeat;
+    background-size: 256px 256px;
     box-shadow: inset 0 0 28px rgba(58, 34, 12, 0.32);
     overflow: hidden;
     cursor: grab;
@@ -334,8 +335,6 @@ const optimized = await Promise.all(
     min-height: 100%;
     width: 1260px;
     height: 760px;
-    background-repeat: repeat;
-    background-size: 256px 256px;
     transform-origin: 25% 25%;
     will-change: transform;
   }
