@@ -276,8 +276,12 @@ const optimized = await Promise.all(
       }
     }
 
+    #moments.section-band {
+      padding-bottom: var(--space-4);
+    }
+
     .cork-runway {
-      min-height: calc(var(--board-expanded-height) + 70svh);
+      min-height: calc(var(--board-expanded-height) + 38svh);
     }
 
     .cork-sticky {
@@ -297,8 +301,8 @@ const optimized = await Promise.all(
     }
 
     .corkboard-exit {
-      transform: translateY(calc(var(--exit, 0) * -24px))
-        scale(calc(1 - var(--exit, 0) * (1 - var(--rest, 0.6))))
+      transform-origin: center bottom;
+      transform: scale(calc(1 - var(--exit, 0) * (1 - var(--rest, 0.6))))
         rotate(calc(var(--exit, 0) * -1.5deg));
       opacity: calc(1 - var(--exit, 0) * 0.25);
       transition:
