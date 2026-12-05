@@ -20,7 +20,8 @@ const optimized = await Promise.all(
     });
     const inks = ['#1e3a8a', '#991b1b', '#5c3a1a', '#171717'];
     const tapes = ['teal', 'pink', 'tan'];
-    const rot = ((idx % 5) - 2) * 2.2; // -4.4deg to +4.4deg deterministic
+    const rot = ((idx % 5) - 2) * 2.2;
+    const depth = (0.6 + ((idx * 3) % 5) * 0.2).toFixed(2); // 0.6 to 1.4
     return {
       ...item,
       thumbSrc: thumb.src,
@@ -30,6 +31,7 @@ const optimized = await Promise.all(
       ink: inks[idx % inks.length],
       tape: tapes[idx % tapes.length],
       rot,
+      depth,
     };
   })
 );
@@ -37,86 +39,93 @@ const optimized = await Promise.all(
 
 <div class="breakout-blur" data-breakout-blur aria-hidden="true"></div>
 
-<div class="cork-slot" data-cork-slot>
-  <div class="corkboard-frame" data-cork-frame>
-    <div
-      class="moments-board"
-      data-moments-board
-      tabindex="0"
-      role="region"
-      aria-label="Interactive corkboard photo gallery. Drag to pan, Ctrl or Cmd plus scroll to zoom, click a photo to enlarge."
-    >
-      <div class="board-hud">
-        <p class="board-hint" data-board-hint>Drag &amp; zoom to explore</p>
-        <div class="board-controls">
-          <button
-            type="button"
-            class="hud-btn mono"
-            data-board-zoom="out"
-            aria-label="Zoom out"
-          >
-            &minus;
-          </button>
-          <button
-            type="button"
-            class="hud-btn mono"
-            data-board-zoom="in"
-            aria-label="Zoom in"
-          >
-            +
-          </button>
-          <button
-            type="button"
-            class="hud-btn mono"
-            data-board-reset
-            aria-label="Reset corkboard view"
-          >
-            Reset
-          </button>
-          <button
-            type="button"
-            class="hud-btn mono"
-            data-board-fullscreen
-            aria-label="Toggle fullscreen corkboard"
-          >
-            Full
-          </button>
-        </div>
-      </div>
+<div class="cork-runway" data-cork-runway>
+  <div class="cork-sticky" data-cork-slot>
+    <div class="corkboard-exit" data-cork-exit>
+      <div class="corkboard-frame" data-cork-frame>
+        <div
+          class="moments-board"
+          data-moments-board
+          tabindex="0"
+          role="region"
+          aria-label="Interactive corkboard photo gallery. Drag to pan, Ctrl or Cmd plus scroll to zoom, click a photo to enlarge."
+        >
+          <div class="board-hud">
+            <p class="board-hint" data-board-hint>Drag &amp; zoom to explore</p>
+            <div class="board-controls">
+              <button
+                type="button"
+                class="hud-btn mono"
+                data-board-zoom="out"
+                aria-label="Zoom out"
+              >
+                &minus;
+              </button>
+              <button
+                type="button"
+                class="hud-btn mono"
+                data-board-zoom="in"
+                aria-label="Zoom in"
+              >
+                +
+              </button>
+              <button
+                type="button"
+                class="hud-btn mono"
+                data-board-reset
+                aria-label="Reset corkboard view"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                class="hud-btn mono"
+                data-board-fullscreen
+                aria-label="Open fullscreen corkboard"
+              >
+                Full
+              </button>
+            </div>
+          </div>
 
-      <div
-        class="moments-canvas"
-        data-moments-canvas
-        style={`background-image:url(${corkTile.src});`}
-      >
-        {
-          optimized.map((p, idx) => (
-            <button
-              type="button"
-              class="board-card"
-              data-idx={idx}
-              data-bx={p.boardX}
-              data-by={p.boardY}
-              data-caption={p.caption}
-              data-full-src={p.fullSrc}
-              style={`--bx:${p.boardX}px;--by:${p.boardY}px;--brot:${p.rot}deg;--ink:${p.ink};`}
-            >
-              <span class:list={['washi-tape', `tape-${p.tape}`]} aria-hidden="true" />
-              <div class="board-frame">
-                <img
-                  src={p.thumbSrc}
-                  alt={p.alt}
-                  width={p.width}
-                  height={p.height}
-                  loading="lazy"
-                  decoding="async"
-                  class="board-img"
-                />
-              </div>
-              <span class="board-caption">{p.caption}</span>
-            </button>
-          ))
-        }
+          <div
+            class="moments-canvas"
+            data-moments-canvas
+            style={`background-image:url(${corkTile.src});`}
+          >
+            {
+              optimized.map((p, idx) => (
+                <button
+                  type="button"
+                  class="board-card"
+                  data-idx={idx}
+                  data-bx={p.boardX}
+                  data-by={p.boardY}
+                  data-caption={p.caption}
+                  data-full-src={p.fullSrc}
+                  style={`--bx:${p.boardX}px;--by:${p.boardY}px;--brot:${p.rot}deg;--ink:${p.ink};--depth:${p.depth};`}
+                >
+                  <span
+                    class:list={['washi-tape', `tape-${p.tape}`]}
+                    aria-hidden="true"
+                  />
+                  <div class="board-frame">
+                    <img
+                      src={p.thumbSrc}
+                      alt={p.alt}
+                      width={p.width}
+                      height={p.height}
+                      loading="lazy"
+                      decoding="async"
+                      class="board-img"
+                    />
+                  </div>
+                  <span class="board-caption">{p.caption}</span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -162,6 +171,42 @@ const optimized = await Promise.all(
     display: none;
   }
 
+  .cork-runway {
+    position: relative;
+  }
+
+  .cork-sticky {
+    position: relative;
+    height: 70svh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 25;
+  }
+
+  .corkboard-exit {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .corkboard-frame {
+    --rest: 0.6;
+    --p: 0;
+    width: 100%;
+    height: 70svh;
+    padding: 12px;
+    border-radius: 10px;
+    background: linear-gradient(155deg, #f3e4c2, #ead7ad 55%, #d6be8c);
+    box-shadow:
+      inset 0 2px 2px rgba(255, 255, 255, 0.65),
+      inset 0 -2px 4px rgba(105, 77, 36, 0.25),
+      0 14px 36px rgba(23, 23, 23, 0.14);
+    transform-origin: center center;
+  }
+
   @media (min-width: 800px) {
     .breakout-blur {
       display: block;
@@ -185,38 +230,33 @@ const optimized = await Promise.all(
         display: none;
       }
     }
-  }
 
-  .cork-slot {
-    position: relative;
-    height: 460px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 25;
-  }
+    .cork-runway {
+      min-height: calc(var(--board-expanded-height) + 70svh);
+    }
 
-  .corkboard-frame {
-    --p: 0;
-    width: 100%;
-    height: 460px;
-    padding: 12px;
-    border-radius: 10px;
-    background: linear-gradient(155deg, #f3e4c2, #ead7ad 55%, #d6be8c);
-    box-shadow:
-      inset 0 2px 2px rgba(255, 255, 255, 0.65),
-      inset 0 -2px 4px rgba(105, 77, 36, 0.25),
-      0 14px 36px rgba(23, 23, 23, 0.12);
-    transform-origin: center center;
-  }
+    .cork-sticky {
+      position: sticky;
+      top: calc(var(--nav-h) + 12px);
+      height: var(--board-expanded-height);
+    }
 
-  /* Author expanded size on desktop and scale down smoothly at rest */
-  @media (min-width: 800px) {
     .corkboard-frame {
-      width: min(1160px, calc(100vw - 32px));
+      width: min(calc(100vw - 32px), var(--board-expanded-max));
+      height: var(--board-expanded-height);
       flex-shrink: 0;
-      transform: scale(calc(0.56 + 0.44 * var(--p, 0)));
-      transition: transform 80ms linear;
+      transform: translateY(calc((1 - var(--p, 0)) * 32px))
+        scale(calc(var(--rest, 0.6) + (1 - var(--rest, 0.6)) * var(--p, 0)))
+        rotate(calc((1 - var(--p, 0)) * 1.5deg));
+      transition: transform 60ms linear;
+    }
+
+    .corkboard-exit {
+      transform: scale(calc(1 - var(--exit, 0) * 0.08));
+      opacity: calc(1 - var(--exit, 0) * 0.3);
+      transition:
+        transform 60ms linear,
+        opacity 60ms linear;
     }
   }
 
@@ -290,8 +330,10 @@ const optimized = await Promise.all(
 
   .moments-canvas {
     position: relative;
-    width: 1120px;
-    height: 680px;
+    min-width: 100%;
+    min-height: 100%;
+    width: 1260px;
+    height: 760px;
     background-repeat: repeat;
     background-size: 256px 256px;
     transform-origin: 25% 25%;
@@ -302,7 +344,7 @@ const optimized = await Promise.all(
     position: absolute;
     left: var(--bx);
     top: var(--by);
-    width: 192px;
+    width: 210px;
     margin: 0;
     padding: 10px 8px 10px;
     text-align: left;
@@ -310,7 +352,8 @@ const optimized = await Promise.all(
     border: 1px solid rgba(92, 58, 26, 0.15);
     border-radius: 2px;
     box-shadow: 0 5px 14px rgba(34, 20, 8, 0.26);
-    transform: rotate(var(--brot));
+    transform: translateY(calc((var(--p, 0.5) - 0.5) * -36px * var(--depth, 1)))
+      rotate(var(--brot));
     cursor: pointer;
     transition: transform 200ms var(--ease-spring);
 
@@ -320,7 +363,6 @@ const optimized = await Promise.all(
     }
   }
 
-  /* Washi tape strips */
   .washi-tape {
     position: absolute;
     top: -8px;
@@ -370,7 +412,7 @@ const optimized = await Promise.all(
     display: block;
     margin-top: 6px;
     font-family: var(--font-hand);
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.15;
     color: var(--ink);
   }
@@ -424,11 +466,25 @@ const optimized = await Promise.all(
     text-align: center;
   }
 
-  /* Reduced-motion / No-JS horizontal scroll-snap fallback */
   @media (prefers-reduced-motion: reduce) {
+    .cork-runway {
+      min-height: auto !important;
+    }
+
+    .cork-sticky {
+      position: static !important;
+      height: auto !important;
+    }
+
     .corkboard-frame {
       width: 100% !important;
+      height: auto !important;
       transform: none !important;
+    }
+
+    .corkboard-exit {
+      transform: none !important;
+      opacity: 1 !important;
     }
 
     .moments-board {
@@ -458,38 +514,5 @@ const optimized = await Promise.all(
       scroll-snap-align: start;
       transform: none;
     }
-  }
-
-  :global([data-motion='reduced']) .corkboard-frame {
-    width: 100% !important;
-    transform: none !important;
-  }
-
-  :global([data-motion='reduced']) .moments-board {
-    height: auto;
-    overflow-x: auto;
-    touch-action: pan-x;
-    cursor: default;
-    padding: var(--space-4);
-  }
-
-  :global([data-motion='reduced']) .board-hud {
-    display: none;
-  }
-
-  :global([data-motion='reduced']) .moments-canvas {
-    width: auto;
-    height: auto;
-    display: flex;
-    gap: var(--space-4);
-    scroll-snap-type: x mandatory;
-    transform: none !important;
-  }
-
-  :global([data-motion='reduced']) .board-card {
-    position: static;
-    flex: 0 0 220px;
-    scroll-snap-align: start;
-    transform: none;
   }
 </style>

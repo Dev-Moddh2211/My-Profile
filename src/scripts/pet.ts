@@ -121,6 +121,21 @@ export function initPet(): void {
       dir = -1;
     }
 
+    // Keep pet at least 24px horizontally away from #bottom-dock
+    const dock = document.getElementById('bottom-dock');
+    if (dock && !dock.hidden) {
+      const dr = dock.getBoundingClientRect();
+      if (dr.width > 0 && x > dr.left - 54 && x < dr.right + 24) {
+        if (dir > 0) {
+          x = dr.left - 54;
+          dir = -1;
+        } else {
+          x = dr.right + 24;
+          dir = 1;
+        }
+      }
+    }
+
     const hop = state === 'happy' ? -6 : state === 'sleep' ? 2 : 0;
     host.style.transform = `translate3d(${x.toFixed(1)}px,${hop}px,0) scaleX(${dir})`;
   };

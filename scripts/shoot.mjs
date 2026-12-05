@@ -19,6 +19,41 @@ async function waitForServer(url) {
   throw new Error('Preview server did not start');
 }
 
+async function measureViewport(page, width) {
+  return page.evaluate((vpWidth) => {
+    const container =
+      document.querySelector('.hero-content') || document.querySelector('.container');
+    const h1 = document.querySelector('.hero-name');
+    const portrait = document.querySelector('[data-portrait]');
+    const railLeft = document.querySelector('.v-rail--left');
+    const tickRail = document.querySelector('.tick-rail');
+    const boardFrame = document.querySelector('.corkboard-frame');
+
+    const cRect = container ? container.getBoundingClientRect() : null;
+    const rRect = railLeft ? railLeft.getBoundingClientRect() : null;
+    const tRect = tickRail ? tickRail.getBoundingClientRect() : null;
+    const tVisible = tickRail ? getComputedStyle(tickRail).display !== 'none' : false;
+    const tickCollision =
+      tVisible && rRect && tRect ? tRect.right > rRect.left - 8 : false;
+
+    return {
+      viewport: vpWidth,
+      containerWidth: cRect ? Math.round(cRect.width) : 0,
+      h1FontSize: h1 ? getComputedStyle(h1).fontSize : '',
+      h1ScrollW: h1 ? h1.scrollWidth : 0,
+      h1ClientW: h1 ? h1.clientWidth : 0,
+      h1FitsOneLine: h1 ? h1.scrollWidth <= h1.clientWidth + 1 : false,
+      portraitSize: portrait ? Math.round(portrait.getBoundingClientRect().width) : 0,
+      boardExpandedW: boardFrame
+        ? Math.round(boardFrame.getBoundingClientRect().width)
+        : 0,
+      tickVisible: tVisible,
+      tickCollision,
+      overflowX: document.documentElement.scrollWidth > window.innerWidth,
+    };
+  }, width);
+}
+
 async function main() {
   const srv = spawn('pnpm', ['preview', '--port', '4322', '--host', '127.0.0.1'], {
     stdio: 'ignore',
@@ -32,135 +67,234 @@ async function main() {
     await waitForServer(url);
     const browser = await chromium.launch();
 
-    // 1. Desktop 1440x900 Light + Load sequence + Measurements
+    // 1. Multi-viewport measurements + light/dark captures
+    const desktopWidths = [900, 1209, 1440, 1920];
+    const table = [];
+
+    for (const width of desktopWidths) {
+      const ctx = await browser.newContext({
+        viewport: { width, height: 900 },
+        colorScheme: 'light',
+      });
+      const page = await ctx.newPage();
+      page.on('console', (msg) => {
+        if (msg.type() === 'error') errors.push(`[${width}] ${msg.text()}`);
+      });
+      page.on('pageerror', (err) => errors.push(`[${width}] ${err.message}`));
+
+      await page.goto(url, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(900);
+      const m = await measureViewport(page, width);
+      table.push(m);
+
+      if (width !== 900) {
+        await page.screenshot({
+          path: path.join(OUT, `after-${width}-light.png`),
+        });
+        await page.keyboard.press('t');
+        await page.waitForTimeout(350);
+        await page.screenshot({
+          path: path.join(OUT, `after-${width}-dark.png`),
+        });
+      }
+      await ctx.close();
+    }
+
+    // 2. Portrait lens hover frames + tilt + swell + board scroll growth at 1440x900
     const ctx = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       colorScheme: 'light',
     });
     const page = await ctx.newPage();
     page.on('console', (msg) => {
-      if (msg.type() === 'error') errors.push(msg.text());
+      if (msg.type() === 'error') errors.push(`[1440-interact] ${msg.text()}`);
     });
-    page.on('pageerror', (err) => errors.push(err.message));
+    page.on('pageerror', (err) => errors.push(`[1440-interact] ${err.message}`));
 
-    await page.goto(url, { waitUntil: 'domcontentloaded' });
-    await page.screenshot({ path: path.join(OUT, 'hero-0ms.png') });
-    await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(OUT, 'hero-200ms.png') });
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: path.join(OUT, 'hero-500ms.png') });
-    await page.waitForTimeout(450);
-    await page.screenshot({ path: path.join(OUT, 'hero-900ms.png') });
+    await page.goto(url, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1000);
 
-    // Measure computed styles against Part B SPEC
-    const metrics = await page.evaluate(() => {
-      const container = document.querySelector('.hero-content');
-      const body = document.body;
-      const bio = document.querySelector('.hero-bio');
-      const hl = document.querySelector('.highlight-item');
-      const h1 = document.querySelector('.hero-name');
-      const h2 = document.querySelector('.section-heading');
-      const nav = document.querySelector('.pill-nav');
-      const navItem = document.querySelector('.pill-item');
-      const kbd = document.querySelector('.pill-kbd');
-      const bar = document.querySelector('.announcement-bar');
-      const portrait = document.querySelector('.portrait-box');
-      const nameBand = document.querySelector('.name-band');
+    // Wait for portrait-lens idle enhancement
+    await page.waitForTimeout(400);
+    const pBox = await page.locator('[data-portrait]').boundingBox();
+    if (pBox) {
+      // 6 hover frames across portrait + 1 click-swell frame
+      const points = [
+        [0.2, 0.3],
+        [0.4, 0.4],
+        [0.6, 0.5],
+        [0.75, 0.35],
+        [0.5, 0.65],
+        [0.3, 0.7],
+      ];
+      for (let i = 0; i < points.length; i++) {
+        const [fx, fy] = points[i];
+        await page.mouse.move(pBox.x + pBox.width * fx, pBox.y + pBox.height * fy);
+        await page.waitForTimeout(90);
+        await page.screenshot({
+          path: path.join(OUT, `portrait-lens-${i + 1}.png`),
+          clip: {
+            x: Math.max(0, pBox.x - 24),
+            y: Math.max(0, pBox.y - 24),
+            width: pBox.width + 48,
+            height: pBox.height + 48,
+          },
+        });
+      }
+      await page.mouse.click(pBox.x + pBox.width * 0.5, pBox.y + pBox.height * 0.5);
+      await page.waitForTimeout(240);
+      await page.screenshot({
+        path: path.join(OUT, 'portrait-lens-swell.png'),
+        clip: {
+          x: Math.max(0, pBox.x - 24),
+          y: Math.max(0, pBox.y - 24),
+          width: pBox.width + 48,
+          height: pBox.height + 48,
+        },
+      });
+      await page.mouse.move(10, 10);
+      await page.waitForTimeout(150);
+    }
+
+    // Scroll-growing Moments board as it enters viewport (0%, 25%, 50%, 100%)
+    const runwayBox = await page.evaluate(() => {
+      const runway = document.querySelector('.cork-runway');
+      if (!runway) return null;
+      const r = runway.getBoundingClientRect();
       return {
-        containerWidth: container
-          ? Math.round(container.getBoundingClientRect().width)
-          : 0,
-        bodyFontSize: getComputedStyle(body).fontSize,
-        bioFontSize: bio ? getComputedStyle(bio).fontSize : '',
-        highlightFontSize: hl ? getComputedStyle(hl).fontSize : '',
-        h1FontSize: h1 ? getComputedStyle(h1).fontSize : '',
-        h1Lines: h1
-          ? Math.round(
-              h1.getBoundingClientRect().height /
-                parseFloat(getComputedStyle(h1).lineHeight)
-            )
-          : 0,
-        h2FontSize: h2 ? getComputedStyle(h2).fontSize : '',
-        navHeight: nav ? Math.round(nav.getBoundingClientRect().height) : 0,
-        navItemFontSize: navItem ? getComputedStyle(navItem).fontSize : '',
-        kbdFontSize: kbd ? getComputedStyle(kbd).fontSize : '',
-        barHeight: bar ? Math.round(bar.getBoundingClientRect().height) : 0,
-        portraitWidth: portrait ? Math.round(portrait.getBoundingClientRect().width) : 0,
-        nameBandPadTop: nameBand ? getComputedStyle(nameBand).paddingTop : '',
-        overflowX: document.documentElement.scrollWidth > window.innerWidth,
+        top: r.top + window.scrollY,
+        vh: window.innerHeight || 900,
       };
     });
-    console.log('SPEC_MEASUREMENTS:', JSON.stringify(metrics, null, 2));
 
-    // Full-page desktop light
-    await page.screenshot({
-      path: path.join(OUT, 'desktop-1440-light.png'),
-      fullPage: true,
-    });
+    const boardMeasurements = [];
+    if (runwayBox) {
+      // entryP = (vh - r.top) / (vh * 0.72), so r.top = vh -> 0%, r.top = 0.28*vh -> 100%
+      const startY = Math.max(0, runwayBox.top - runwayBox.vh * 0.9);
+      const endY = runwayBox.top;
+      for (const pct of [0, 0.25, 0.5, 1]) {
+        const targetY = Math.round(startY + (endY - startY) * pct);
+        await page.evaluate((y) => window.scrollTo(0, y), targetY);
+        await page.waitForTimeout(220);
+        const bm = await page.evaluate((p) => {
+          const frame = document.querySelector('.corkboard-frame');
+          const exit = document.querySelector('.corkboard-exit');
+          const r = frame ? frame.getBoundingClientRect() : null;
+          return {
+            pct: Math.round(p * 100),
+            frameWidth: r ? Math.round(r.width) : 0,
+            frameHeight: r ? Math.round(r.height) : 0,
+            cssP: frame ? frame.style.getPropertyValue('--p') : '',
+            cssExit: exit ? exit.style.getPropertyValue('--exit') : '',
+            expanded: document.documentElement.dataset.boardExpanded || 'false',
+          };
+        }, pct);
+        boardMeasurements.push(bm);
+        await page.screenshot({
+          path: path.join(OUT, `board-growth-${Math.round(pct * 100)}.png`),
+        });
+      }
+    }
 
-    // Scroll to Moments corkboard (breakout) + test plain wheel scrolls page
-    const beforeScroll = await page.evaluate(() => window.scrollY);
-    await page.locator('#moments').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: path.join(OUT, 'corkboard-expanded.png') });
-    const midScroll = await page.evaluate(() => window.scrollY);
+    // Wheel scroll check while over board
+    const beforeWheel = await page.evaluate(() => window.scrollY);
+    await page.mouse.move(720, 450);
     await page.mouse.wheel(0, 120);
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(120);
     const afterWheel = await page.evaluate(() => window.scrollY);
-    console.log('WHEEL_SCROLL_CHECK:', { beforeScroll, midScroll, afterWheel });
 
-    // Open Lightbox on first polaroid
-    await page.locator('.board-card').first().click();
-    await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(OUT, 'lightbox.png') });
-    await page.keyboard.press('Escape');
-
-    // Peel corner toggle
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(150);
-    await page.locator('[data-peel-btn]').click();
-    await page.waitForTimeout(150);
-    await page.screenshot({ path: path.join(OUT, 'peel-open.png') });
-    await page.locator('[data-peel-close]').click();
-
-    // Dark mode toggle
-    await page.keyboard.press('t');
-    await page.waitForTimeout(450);
-    await page.screenshot({
-      path: path.join(OUT, 'desktop-1440-dark.png'),
-      fullPage: true,
+    // Check pet vs dock horizontal separation
+    const petDockSep = await page.evaluate(() => {
+      const dock = document.getElementById('bottom-dock');
+      const pet = document.querySelector('.pixel-pet');
+      if (!dock || !pet) return { present: false };
+      const d = dock.getBoundingClientRect();
+      const p = pet.getBoundingClientRect();
+      const gap = Math.max(d.left - p.right, p.left - d.right);
+      return { present: true, gapPx: Math.round(gap) };
     });
 
-    // /lab and /404
-    await page.goto(`${url}/lab`, { waitUntil: 'networkidle' });
-    await page.screenshot({ path: path.join(OUT, 'lab-1440.png') });
-    await page.goto(`${url}/404`, { waitUntil: 'networkidle' });
-    await page.screenshot({ path: path.join(OUT, '404-1440.png') });
+    await ctx.close();
 
-    // 2. Mobile 390x844 Light & Dark
+    // 3. Mobile 390x844 Light & Dark + Touch tap on portrait
     const mCtx = await browser.newContext({
       viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
       colorScheme: 'light',
     });
     const mPage = await mCtx.newPage();
-    await mPage.goto(url, { waitUntil: 'networkidle' });
-    await mPage.waitForTimeout(1600);
-    const mobileOverflow = await mPage.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth
-    );
-    console.log('MOBILE_OVERFLOW:', mobileOverflow);
-    await mPage.screenshot({
-      path: path.join(OUT, 'mobile-390-light.png'),
-      fullPage: true,
+    mPage.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(`[390] ${msg.text()}`);
     });
+    mPage.on('pageerror', (err) => errors.push(`[390] ${err.message}`));
+
+    await mPage.goto(url, { waitUntil: 'networkidle' });
+    await mPage.waitForTimeout(1200);
+    const mobileMetrics = await measureViewport(mPage, 390);
+    table.push(mobileMetrics);
+
+    await mPage.locator('[data-portrait]').tap();
+    await mPage.waitForTimeout(250);
+    const touchRevealed = await mPage.evaluate(() => {
+      const el = document.querySelector('[data-portrait]');
+      return el ? el.classList.contains('is-clean') : false;
+    });
+    await mPage.screenshot({ path: path.join(OUT, 'after-390-light.png') });
     await mPage.locator('[data-theme-toggle]').click();
     await mPage.waitForTimeout(300);
-    await mPage.screenshot({
-      path: path.join(OUT, 'mobile-390-dark.png'),
-      fullPage: true,
+    await mPage.screenshot({ path: path.join(OUT, 'after-390-dark.png') });
+    await mCtx.close();
+
+    // 4. Reduced Motion + Keyboard-only focus check
+    const rCtx = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: 'reduce',
     });
+    const rPage = await rCtx.newPage();
+    await rPage.goto(url, { waitUntil: 'networkidle' });
+    await rPage.waitForTimeout(500);
+    await rPage.locator('[data-portrait]').focus();
+    await rPage.waitForTimeout(150);
+    const reducedFocused = await rPage.evaluate(() => {
+      return document.activeElement?.hasAttribute('data-portrait') ?? false;
+    });
+    await rCtx.close();
 
     await browser.close();
+
+    console.log('\n=== VIEWPORT MEASUREMENTS ===');
+    console.table(table);
+    console.log('\n=== BOARD GROWTH MEASUREMENTS ===');
+    console.table(boardMeasurements);
+    console.log('\n=== INTERACTION CHECKS ===');
+    console.log(
+      JSON.stringify(
+        {
+          wheelScrollCheck: {
+            beforeWheel,
+            afterWheel,
+            scrolled: afterWheel > beforeWheel,
+          },
+          petDockSep,
+          touchRevealed,
+          reducedFocused,
+        },
+        null,
+        2
+      )
+    );
+
+    const failedH1 = table.filter((row) => row.viewport >= 900 && !row.h1FitsOneLine);
+    if (failedH1.length > 0) {
+      console.error('H1_WRAP_FAILURE:', failedH1);
+      process.exit(1);
+    }
+    const overflowRows = table.filter((row) => row.overflowX);
+    if (overflowRows.length > 0) {
+      console.error('OVERFLOW_X_FAILURE:', overflowRows);
+      process.exit(1);
+    }
   } finally {
     srv.kill('SIGTERM');
   }

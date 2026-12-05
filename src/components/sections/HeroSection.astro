@@ -1,65 +1,65 @@
 ---
-import { Image } from 'astro:assets';
-import pixel16 from '@/assets/portrait/pixel-16.webp';
-import pixel34 from '@/assets/portrait/pixel-34.webp';
-import pixel64 from '@/assets/portrait/pixel-64.webp';
-import cleanPortrait from '@/assets/portrait/clean.webp';
+import { getImage } from 'astro:assets';
+import baseImg from '@/assets/portrait/base.webp';
+import midImg from '@/assets/portrait/mid.webp';
+import cleanWebp from '@/assets/portrait/clean.webp';
+import cleanAvif from '@/assets/portrait/clean.avif';
 import { SITE } from '@/data/site';
 import { HIGHLIGHTS } from '@/data/highlights';
 
 const isDev = import.meta.env.DEV;
 const visibleHighlights = HIGHLIGHTS.filter((h) => isDev || h.status === 'confirmed');
+
+const baseOpt = await getImage({ src: baseImg, width: 384, format: 'webp' });
+const midOpt = await getImage({ src: midImg, width: 384, format: 'webp' });
+const cleanAvifOpt = await getImage({ src: cleanAvif, width: 576, format: 'avif' });
+const cleanWebpOpt = await getImage({ src: cleanWebp, width: 576, format: 'webp' });
 ---
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="container hero-content">
     <div class="portrait-band">
-      <div
-        class="portrait-box"
+      <figure
+        class="portrait"
+        data-portrait
         tabindex="0"
-        aria-label={`${SITE.name} portrait (hover or focus to reveal clean photo)`}
+        aria-label={`${SITE.name} portrait`}
       >
-        <Image
-          src={pixel16}
-          alt={`${SITE.name} pixelated portrait`}
-          width={136}
-          height={136}
-          class="portrait-img portrait-p16"
+        <img
+          src={baseOpt.src}
+          alt=""
+          width={192}
+          height={192}
+          class="portrait-layer portrait-base"
           loading="eager"
           decoding="sync"
           fetchpriority="high"
+          aria-hidden="true"
         />
-        <Image
-          src={pixel34}
+        <img
+          src={midOpt.src}
           alt=""
-          width={136}
-          height={136}
-          class="portrait-img portrait-p34"
+          width={192}
+          height={192}
+          class="portrait-layer portrait-mid"
           loading="eager"
           decoding="async"
           aria-hidden="true"
         />
-        <Image
-          src={pixel64}
-          alt=""
-          width={136}
-          height={136}
-          class="portrait-img portrait-p64"
-          loading="eager"
-          decoding="async"
-          aria-hidden="true"
-        />
-        <Image
-          src={cleanPortrait}
-          alt=""
-          width={136}
-          height={136}
-          class="portrait-img portrait-clean"
-          loading="eager"
-          decoding="async"
-          aria-hidden="true"
-        />
-      </div>
+        <picture>
+          <source srcset={cleanAvifOpt.src} type="image/avif" />
+          <img
+            src={cleanWebpOpt.src}
+            alt={SITE.name}
+            width={192}
+            height={192}
+            class="portrait-layer portrait-clean"
+            loading="eager"
+            decoding="async"
+          />
+        </picture>
+        <span class="portrait-lens-ring" aria-hidden="true"></span>
+      </figure>
 
       <p class="hero-greeting mono text-muted" data-greeting-scramble>
         Hello / <span lang="gu">નમસ્તે</span> / <span lang="hi">नमस्ते</span>
@@ -151,17 +151,25 @@ const visibleHighlights = HIGHLIGHTS.filter((h) => isDev || h.status === 'confir
     gap: var(--space-4);
   }
 
-  .portrait-box {
+  .portrait {
+    --x: 96px;
+    --y: 96px;
+    --r: 0px;
+    --px-shift: 0px;
+    --py-shift: 0px;
     position: relative;
-    width: 136px;
-    aspect-ratio: 1 / 1;
+    margin: 0;
+    width: var(--portrait-size);
+    height: var(--portrait-size);
     overflow: hidden;
     outline: none;
     cursor: default;
     flex-shrink: 0;
+    transform-style: preserve-3d;
+    transition: transform 240ms var(--ease-spring);
   }
 
-  .portrait-img {
+  .portrait-layer {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -170,40 +178,93 @@ const visibleHighlights = HIGHLIGHTS.filter((h) => isDev || h.status === 'confir
     object-position: top center;
     user-select: none;
     pointer-events: none;
+  }
+
+  .portrait-base,
+  .portrait-mid {
     image-rendering: pixelated;
+  }
+
+  .portrait-base {
+    opacity: 1;
+  }
+
+  .portrait-mid {
+    opacity: 0;
     transition: opacity 280ms var(--ease-standard);
   }
 
-  /* LCP candidate starts visible at opacity 1 */
-  .portrait-p16 {
-    opacity: 1;
-  }
-
-  .portrait-p34,
-  .portrait-p64,
   .portrait-clean {
     opacity: 0;
+    transition: opacity 320ms var(--ease-standard);
   }
 
-  .portrait-clean {
-    image-rendering: auto;
-    transition: opacity var(--duration-base) var(--ease-standard);
-  }
-
-  :global([data-hero-stage='p34']) .portrait-p34 {
+  /* CSS-only fallback (no JS, focus-visible, or touch .is-clean) */
+  .portrait:hover .portrait-clean,
+  .portrait:focus-visible .portrait-clean,
+  .portrait.is-clean .portrait-clean {
     opacity: 1;
   }
 
-  :global([data-hero-stage='p64']) .portrait-p34,
-  :global([data-hero-stage='p64']) .portrait-p64 {
+  /* Active cursor lens mode */
+  .portrait.has-lens .portrait-mid {
     opacity: 1;
+    -webkit-mask-image: radial-gradient(
+      circle at var(--x) var(--y),
+      #000 0,
+      #000 calc(var(--r) + 14px),
+      transparent calc(var(--r) + 34px)
+    );
+    mask-image: radial-gradient(
+      circle at var(--x) var(--y),
+      #000 0,
+      #000 calc(var(--r) + 14px),
+      transparent calc(var(--r) + 34px)
+    );
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .portrait-box:hover .portrait-clean,
-    .portrait-box:focus-visible .portrait-clean {
-      opacity: 1;
-    }
+  .portrait.has-lens .portrait-clean {
+    opacity: 1;
+    transform: translate3d(var(--px-shift), var(--py-shift), 0);
+    -webkit-mask-image: radial-gradient(
+      circle at var(--x) var(--y),
+      #000 0,
+      #000 max(0px, calc(var(--r) - 6px)),
+      transparent var(--r)
+    );
+    mask-image: radial-gradient(
+      circle at var(--x) var(--y),
+      #000 0,
+      #000 max(0px, calc(var(--r) - 6px)),
+      transparent var(--r)
+    );
+  }
+
+  .portrait.has-lens:focus-visible .portrait-clean {
+    -webkit-mask-image: none;
+    mask-image: none;
+    transform: none;
+  }
+
+  .portrait-lens-ring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 144px;
+    height: 144px;
+    margin-left: -72px;
+    margin-top: -72px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.16);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(var(--x), var(--y), 0) scale(0);
+    transition: opacity 150ms ease;
+  }
+
+  .portrait.has-lens.is-lens-on .portrait-lens-ring {
+    opacity: 1;
   }
 
   .hero-greeting {
@@ -215,8 +276,8 @@ const visibleHighlights = HIGHLIGHTS.filter((h) => isDev || h.status === 'confir
       var(--font-mono), 'Noto Sans Gujarati', 'Noto Sans Devanagari', sans-serif;
   }
 
-  /* Full-bleed horizontal hairlines (100vw, 1px, 8% opacity) above & below name band */
   .name-band {
+    container-type: inline-size;
     position: relative;
     padding-block: 16px;
     margin-bottom: 24px;
@@ -243,7 +304,7 @@ const visibleHighlights = HIGHLIGHTS.filter((h) => isDev || h.status === 'confir
   }
 
   .hero-name {
-    font-size: var(--text-name);
+    font-size: clamp(1.35rem, 3.55cqi, 2.15rem);
     font-weight: 600;
     letter-spacing: -0.025em;
     line-height: 1.2;
@@ -251,7 +312,7 @@ const visibleHighlights = HIGHLIGHTS.filter((h) => isDev || h.status === 'confir
     white-space: nowrap;
   }
 
-  @media (max-width: 680px) {
+  @media (max-width: 560px) {
     .hero-name {
       white-space: normal;
       display: flex;
@@ -273,7 +334,7 @@ const visibleHighlights = HIGHLIGHTS.filter((h) => isDev || h.status === 'confir
     font-size: var(--text-bio);
     line-height: var(--leading-normal);
     color: var(--text);
-    max-width: var(--measure);
+    max-width: 68ch;
     margin-bottom: 28px;
   }
 
@@ -291,7 +352,7 @@ const visibleHighlights = HIGHLIGHTS.filter((h) => isDev || h.status === 'confir
     gap: 12px 28px;
   }
 
-  @media (min-width: 580px) {
+  @media (min-width: 640px) {
     .highlights-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }

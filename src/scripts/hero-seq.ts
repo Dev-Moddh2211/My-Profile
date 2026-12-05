@@ -18,8 +18,8 @@ export function initHeroSequence(): void {
   }
 
   if (getSettings().reducedEffects || isBackForward || alreadyPlayed) {
-    document.documentElement.dataset.heroStage = 'p64';
     hero.classList.add('hero-anim-play');
+    document.documentElement.dataset.heroReady = '1';
     return;
   }
 
@@ -31,13 +31,9 @@ export function initHeroSequence(): void {
 
   hero.classList.add('hero-anim-pending');
 
-  // 1. Progressive de-pixelation: 16 -> 34 -> 64 cells
   window.setTimeout(() => {
-    document.documentElement.dataset.heroStage = 'p34';
-  }, 300);
-  window.setTimeout(() => {
-    document.documentElement.dataset.heroStage = 'p64';
-  }, 600);
+    document.documentElement.dataset.heroReady = '1';
+  }, 650);
 
   // 2. Role glyph scramble (600ms left-to-right)
   const roleEl = hero.querySelector<HTMLElement>('[data-role-scramble]');

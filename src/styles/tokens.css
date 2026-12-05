@@ -2,6 +2,14 @@
   :root {
     color-scheme: light;
 
+    /* === TUNING KNOBS === */
+    --container-max: 800px; /* Content column max width (860px at >=1536px) */
+    --portrait-size: 192px; /* Hero portrait display width & height */
+    --lens-radius: 72px; /* Cursor lens radius over portrait */
+    --board-expanded-max: 1480px; /* Corkboard max expanded width */
+    --board-expanded-height: min(84svh, 900px); /* Corkboard expanded height */
+    --nav-h: 36px; /* Floating nav pill height */
+
     /* Palette — Light */
     --bg: #fafaf8;
     --bg-outer: #f5f5f2;
@@ -65,9 +73,8 @@
     --space-24: 6rem;
 
     /* Layout */
-    --container-max: 640px;
-    --container-gutter: 20px;
-    --header-height: 36px;
+    --container-gutter: 24px;
+    --header-height: var(--nav-h);
 
     /* Radius */
     --radius-xs: 0.25rem;
@@ -117,6 +124,12 @@
     --z-popover: 50;
     --z-drawer: 60;
     --z-skip: 100;
+  }
+
+  @media (min-width: 1536px) {
+    :root {
+      --container-max: 860px;
+    }
   }
 
   [data-theme='dark'] {

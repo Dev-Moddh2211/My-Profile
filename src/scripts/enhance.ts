@@ -13,6 +13,7 @@ export function bootEnhancements(): void {
   const start = () => {
     scheduleIdle(() => {
       void import('./sound').then((m) => m.initSoundDelegation());
+      void import('./portrait-lens').then((m) => m.initPortraitLens());
       void import('./hover-preview').then((m) => m.initHoverPreviews());
       void import('./moments-board').then((m) => m.initMomentsBoard());
       void import('./pet').then((m) => m.initPet());

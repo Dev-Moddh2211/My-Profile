@@ -3,36 +3,27 @@ import { getSettings } from './settings';
 import { playSound } from './sound';
 
 export function initMomentsBoard(): void {
-  const slot = document.querySelector<HTMLElement>('[data-cork-slot]');
+  const runway = document.querySelector<HTMLElement>('[data-cork-runway]');
+  const exitEl = document.querySelector<HTMLElement>('[data-cork-exit]');
   const frame = document.querySelector<HTMLElement>('[data-cork-frame]');
   const board = document.querySelector<HTMLElement>('[data-moments-board]');
   const canvas = document.querySelector<HTMLElement>('[data-moments-canvas]');
   const blurOverlay = document.querySelector<HTMLElement>('[data-breakout-blur]');
-  if (!board || !canvas || !frame || !slot) return;
+  if (!board || !canvas || !frame || !runway) return;
 
-  // Lazy hydrate images via IntersectionObserver
-  const imgs = Array.from(board.querySelectorAll<HTMLImageElement>('img[data-src]'));
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const img = entry.target as HTMLImageElement;
-            if (img.dataset.src) {
-              img.src = img.dataset.src;
-              img.removeAttribute('data-src');
-            }
-            io.unobserve(img);
-          }
-        }
-      },
-      { rootMargin: '250px' }
-    );
-    imgs.forEach((img) => io.observe(img));
-  } else {
-    imgs.forEach((img) => {
-      if (img.dataset.src) img.src = img.dataset.src;
-    });
+  // Compute --rest scale (columnWidth / expandedWidth) via ResizeObserver
+  const updateRestScale = () => {
+    const colEl = document.querySelector<HTMLElement>('.hero-content');
+    const colW = colEl ? colEl.getBoundingClientRect().width : 800;
+    const expW = frame.offsetWidth || 1200;
+    const rest = Math.min(1, Math.max(0.45, colW / expW));
+    frame.style.setProperty('--rest', rest.toFixed(4));
+  };
+
+  updateRestScale();
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(updateRestScale);
+    ro.observe(document.documentElement);
   }
 
   // Lightbox with prev/next & arrow-key navigation + focus return
@@ -87,34 +78,45 @@ export function initMomentsBoard(): void {
     return;
   }
 
-  // Breakout progress via IntersectionObserver + shared rAF (desktop >= 800px)
+  // Scroll-driven breakout runway progress via IntersectionObserver + shared rAF
   if (window.innerWidth >= 800 && 'IntersectionObserver' in window) {
-    let watching = false;
     let unregBreakout: (() => void) | null = null;
 
     const updateBreakout = () => {
-      const r = slot.getBoundingClientRect();
+      const r = runway.getBoundingClientRect();
       const vh = window.innerHeight || 900;
-      const center = r.top + r.height / 2;
-      const dist = Math.abs(center - vh / 2);
-      const p = Math.max(0, Math.min(1, 1 - dist / (vh * 0.48)));
-      frame.style.setProperty('--p', p.toFixed(3));
+      const total = Math.max(1, r.height - vh);
+      // Entry progress 0 -> 1 as runway enters viewport and sticks
+      const entryP = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.72)));
+      // Exit progress 0 -> 1 in the last 25% of sticky travel
+      const scrolledPast = Math.max(0, -r.top);
+      const exitRatio = total > 0 ? scrolledPast / total : 0;
+      const exitP = exitRatio > 0.75 ? Math.min(1, (exitRatio - 0.75) / 0.25) : 0;
+
+      frame.style.setProperty('--p', entryP.toFixed(3));
+      exitEl?.style.setProperty('--exit', exitP.toFixed(3));
+
+      const expanded = entryP > 0.3 && exitP < 0.7;
+      document.documentElement.dataset.boardExpanded = expanded ? 'true' : 'false';
+
       if (blurOverlay) {
-        blurOverlay.style.opacity = p > 0.25 ? ((p - 0.25) * 0.9).toFixed(3) : '0';
+        blurOverlay.style.opacity =
+          expanded && entryP > 0.3 ? ((entryP - 0.3) * 0.95).toFixed(3) : '0';
       }
     };
 
     const bio = new IntersectionObserver((entries) => {
-      watching = entries.some((e) => e.isIntersecting);
-      if (watching && !unregBreakout) {
+      const visible = entries.some((e) => e.isIntersecting);
+      if (visible && !unregBreakout) {
         unregBreakout = registerRaf(updateBreakout);
-      } else if (!watching && unregBreakout) {
+      } else if (!visible && unregBreakout) {
         unregBreakout();
         unregBreakout = null;
+        document.documentElement.dataset.boardExpanded = 'false';
         if (blurOverlay) blurOverlay.style.opacity = '0';
       }
     });
-    bio.observe(slot);
+    bio.observe(runway);
   }
 
   // Pan & zoom (plain wheel scrolls page; Ctrl/Cmd + wheel zooms)
@@ -262,7 +264,6 @@ export function initMomentsBoard(): void {
   board.addEventListener('pointerup', endPointer);
   board.addEventListener('pointercancel', endPointer);
 
-  // Plain wheel scrolls the PAGE; only Ctrl/Cmd + wheel zooms the board
   board.addEventListener(
     'wheel',
     (e) => {

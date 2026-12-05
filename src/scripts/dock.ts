@@ -21,7 +21,7 @@ export function initBottomDock(): void {
     left: '50%',
     bottom: '14px',
     transform: 'translateX(-50%)',
-    zIndex: '45',
+    zIndex: '68',
     display: 'inline-flex',
     alignItems: 'center',
     gap: '8px',
@@ -34,6 +34,7 @@ export function initBottomDock(): void {
     fontSize: '11.5px',
     color: 'var(--text)',
     boxShadow: 'var(--shadow-md)',
+    transition: 'transform 220ms cubic-bezier(0.2,0,0,1), opacity 220ms ease',
   });
 
   const prev = document.createElement('button');
@@ -99,6 +100,16 @@ export function initBottomDock(): void {
       if (!paused && !document.hidden) render(1);
     }, 4000);
   };
+
+  const mo = new MutationObserver(() => {
+    const hide = document.documentElement.dataset.boardExpanded === 'true';
+    dock.style.transform = hide ? 'translate(-50%, 72px)' : 'translate(-50%, 0)';
+    dock.style.opacity = hide ? '0' : '1';
+  });
+  mo.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-board-expanded'],
+  });
 
   subscribeSettings((s) => {
     dock.hidden = !s.dock;
