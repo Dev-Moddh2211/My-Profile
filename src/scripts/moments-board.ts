@@ -31,6 +31,14 @@ export function initMomentsBoard(): void {
     });
   }
 
+  // Lightbox click-to-enlarge
+  const dialog = document.querySelector<HTMLDialogElement>('[data-board-lightbox]');
+  const lbImg = dialog?.querySelector<HTMLImageElement>('[data-lightbox-img]');
+  const lbCap = dialog?.querySelector<HTMLElement>('[data-lightbox-cap]');
+  dialog?.querySelector('[data-lightbox-close]')?.addEventListener('click', () => {
+    dialog.close();
+  });
+
   if (getSettings().reducedEffects) return;
 
   const hint = board.querySelector<HTMLElement>('[data-board-hint]');
@@ -40,6 +48,7 @@ export function initMomentsBoard(): void {
   let vx = 0;
   let vy = 0;
   let dragging = false;
+  let moved = false;
   let lastX = 0;
   let lastY = 0;
   let unregInertia: (() => void) | null = null;
@@ -53,7 +62,7 @@ export function initMomentsBoard(): void {
   };
 
   const applyTransform = () => {
-    scale = Math.min(2.5, Math.max(0.6, scale));
+    scale = Math.min(2.2, Math.max(0.6, scale));
     tx = Math.min(360, Math.max(-520, tx));
     ty = Math.min(220, Math.max(-340, ty));
     canvas.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${scale.toFixed(3)})`;
@@ -81,9 +90,29 @@ export function initMomentsBoard(): void {
     });
   };
 
+  board.querySelector('[data-board-reset]')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    scale = 1;
+    tx = 0;
+    ty = 0;
+    stopInertia();
+    applyTransform();
+  });
+
+  board.querySelectorAll<HTMLButtonElement>('[data-board-zoom]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      markInteracted();
+      scale *= btn.dataset.boardZoom === 'in' ? 1.18 : 0.85;
+      applyTransform();
+    });
+  });
+
   board.addEventListener('pointerdown', (e) => {
+    if (e.target instanceof Element && e.target.closest('.board-controls')) return;
     markInteracted();
     stopInertia();
+    moved = false;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) {
       dragging = true;
@@ -117,6 +146,7 @@ export function initMomentsBoard(): void {
     if (!dragging) return;
     const dx = e.clientX - lastX;
     const dy = e.clientY - lastY;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
     lastX = e.clientX;
     lastY = e.clientY;
     tx += dx;
@@ -131,6 +161,19 @@ export function initMomentsBoard(): void {
     if (pointers.size < 2) pinchDist = 0;
     if (dragging && pointers.size === 0) {
       dragging = false;
+      if (!moved && dialog && lbImg && lbCap) {
+        const card =
+          e.target instanceof Element
+            ? e.target.closest<HTMLElement>('.board-card')
+            : null;
+        if (card?.dataset.fullSrc) {
+          lbImg.src = card.dataset.fullSrc;
+          lbImg.alt = card.dataset.caption ?? '';
+          lbCap.textContent = card.dataset.caption ?? '';
+          dialog.showModal();
+          return;
+        }
+      }
       startInertia();
     }
   };
@@ -141,7 +184,6 @@ export function initMomentsBoard(): void {
   board.addEventListener(
     'wheel',
     (e) => {
-      if (!e.ctrlKey && Math.abs(e.deltaY) < 4) return;
       e.preventDefault();
       markInteracted();
       const delta = e.deltaY < 0 ? 1.08 : 0.92;
@@ -150,24 +192,6 @@ export function initMomentsBoard(): void {
     },
     { passive: false }
   );
-
-  board.addEventListener('dblclick', (e) => {
-    const card =
-      e.target instanceof Element ? e.target.closest<HTMLElement>('.board-card') : null;
-    markInteracted();
-    if (card && scale < 1.35) {
-      scale = 1.6;
-      const bx = Number(card.dataset.bx ?? 0);
-      const by = Number(card.dataset.by ?? 0);
-      tx = Math.max(-420, Math.min(260, 260 - bx));
-      ty = Math.max(-280, Math.min(180, 120 - by));
-    } else {
-      scale = 1;
-      tx = 0;
-      ty = 0;
-    }
-    applyTransform();
-  });
 
   board.addEventListener('keydown', (e) => {
     const step = 36;

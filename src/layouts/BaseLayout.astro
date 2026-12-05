@@ -181,6 +181,7 @@ const profilePageJsonLd = isHome
       import { applyTheme, getTheme, toggleTheme } from '@/scripts/preferences';
       import { getSettings, updateSettings } from '@/scripts/settings';
       import { initShortcuts } from '@/scripts/shortcuts';
+      import { initScrollReveal } from '@/scripts/scroll-reveal';
       import { bootEnhancements } from '@/scripts/enhance';
 
       applyTheme(getTheme(), false);
@@ -237,6 +238,7 @@ const profilePageJsonLd = isHome
         toggleTheme();
       });
 
+      initScrollReveal();
       bootEnhancements();
     </script>
   </body>

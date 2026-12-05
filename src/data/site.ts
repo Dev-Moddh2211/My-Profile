@@ -31,10 +31,10 @@ export const SITE = {
   url: 'https://devmoddh.example.com',
   introduction:
     "I'm an Information Technology undergraduate at IIIT Sonepat, interested in building software that combines strong engineering foundations with practical applications of AI and machine learning. I enjoy solving challenging problems, exploring new technologies, and turning ideas into useful, well-engineered products.",
-  // TODO: Enable and set banner text when you have an announcement to share.
+  // Configurable top announcement bar (factual identity statement; set enabled: false to hide)
   banner: {
-    enabled: false,
-    text: '',
+    enabled: true,
+    text: 'B.Tech IT @ IIIT Sonepat · Class of 2027 · ICPC Amritapuri Regionalist',
   } satisfies BannerConfig,
   // TODO: Replace with a personal editorial sign-off if desired.
   signOff: 'Built with Astro, plain CSS, and zero bloat.',

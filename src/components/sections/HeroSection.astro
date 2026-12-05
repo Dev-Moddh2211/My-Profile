@@ -12,12 +12,10 @@ const fanPolaroids = POLAROIDS.slice(0, 8);
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="container hero-content">
-    <!-- Optional cycling greeting (fixed width, zero CLS, static SEO fallback) -->
     <p class="hero-greeting mono text-muted" data-greeting-scramble>
       Hello / <span lang="gu">નમસ્તે</span> / <span lang="hi">नमस्ते</span>
     </p>
 
-    <!-- a) Pixel portrait sitting on the upper full-bleed hairline -->
     <div class="portrait-row">
       <div
         class="portrait-box"
@@ -27,8 +25,8 @@ const fanPolaroids = POLAROIDS.slice(0, 8);
         <Image
           src={pixelatedPortrait}
           alt={`${SITE.name} pixelated portrait`}
-          width={220}
-          height={220}
+          width={168}
+          height={168}
           class="portrait-img portrait-pixel"
           loading="eager"
           decoding="sync"
@@ -37,8 +35,8 @@ const fanPolaroids = POLAROIDS.slice(0, 8);
         <Image
           src={cleanPortrait}
           alt=""
-          width={220}
-          height={220}
+          width={168}
+          height={168}
           class="portrait-img portrait-clean"
           loading="eager"
           decoding="async"
@@ -47,20 +45,15 @@ const fanPolaroids = POLAROIDS.slice(0, 8);
       </div>
     </div>
 
-    <!-- b) Name line bounded by full-bleed horizontal hairlines -->
     <div class="name-band">
-      <h1 id="hero-title" class="hero-name">
-        <span class="name-primary">{SITE.name}</span>
-        <span class="name-role">
-          <span class="name-slash">/</span>
-          {SITE.role}
-          <span class="name-slash">/</span>
-          {SITE.subRole}
-        </span>
-      </h1>
+      <h1 id="hero-title" class="hero-name">{SITE.name}</h1>
+      <p class="hero-role">
+        {SITE.role}
+        <span class="name-slash">/</span>
+        {SITE.subRole}
+      </p>
     </div>
 
-    <!-- c) Bio paragraph -->
     <p class="hero-bio">
       I&apos;m an Information Technology undergraduate at{' '}
       <span
@@ -77,7 +70,6 @@ const fanPolaroids = POLAROIDS.slice(0, 8);
       new technologies, and turning ideas into useful, well-engineered products.
     </p>
 
-    <!-- d) Two-column Highlights -->
     {
       HIGHLIGHTS.length > 0 ? (
         <ul class="highlights-grid" aria-label="Highlights">
@@ -112,22 +104,22 @@ const fanPolaroids = POLAROIDS.slice(0, 8);
     }
   </div>
 
-  <!-- 5) Polaroid Fan along the bottom of the first viewport -->
+  <!-- Decorative Polaroid Fan (desktop only, cleanly below highlights) -->
   <div class="polaroid-fan" aria-hidden="true">
     <div class="polaroid-stage">
       {
         fanPolaroids.map((slot) => (
           <figure
-            class:list={['polaroid', { 'is-mobile-hidden': !slot.mobileVisible }]}
+            class="polaroid"
             style={`--px:${slot.xPercent}%;--py:${slot.yOffsetPx}px;--rot:${slot.rotateDeg}deg;--pz:${slot.zIndex};--pw:${slot.widthPx}px;`}
           >
             <div class="polaroid-frame">
               <Image
                 src={slot.image}
                 alt={slot.alt}
-                width={360}
+                width={320}
                 format="webp"
-                quality={80}
+                quality={75}
                 loading="lazy"
                 decoding="async"
                 fetchpriority="low"
@@ -144,24 +136,24 @@ const fanPolaroids = POLAROIDS.slice(0, 8);
 <style>
   .hero {
     position: relative;
-    min-height: calc(100svh - var(--header-height) - var(--space-4));
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    padding-top: clamp(1.5rem, 4vh, 3rem);
+    padding-top: clamp(1.25rem, 3.5vh, 2.5rem);
+    border-bottom: 1px solid var(--border);
     overflow: hidden;
   }
 
   .hero-content {
     position: relative;
     z-index: 2;
+    padding-bottom: var(--space-8);
   }
 
   .hero-greeting {
     font-size: var(--text-xs);
     min-height: 1.4em;
     min-width: 24ch;
-    margin-bottom: var(--space-2);
+    margin-bottom: var(--space-3);
     font-family:
       var(--font-mono), 'Noto Sans Gujarati', 'Noto Sans Devanagari', sans-serif;
   }
@@ -173,7 +165,7 @@ const fanPolaroids = POLAROIDS.slice(0, 8);
 
   .portrait-box {
     position: relative;
-    width: clamp(160px, 24vw, 220px);
+    width: clamp(128px, 16vw, 168px);
     aspect-ratio: 1 / 1;
     overflow: hidden;
     outline: none;
@@ -215,61 +207,39 @@ const fanPolaroids = POLAROIDS.slice(0, 8);
   }
 
   .name-band {
-    position: relative;
-    padding-block: var(--space-3);
-    margin-bottom: var(--space-6);
-
-    &::before,
-    &::after {
-      content: '';
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100vw;
-      height: 1px;
-      background-color: var(--border);
-      pointer-events: none;
-    }
-
-    &::before {
-      top: 0;
-    }
-
-    &::after {
-      bottom: 0;
-    }
+    padding-block: var(--space-4);
+    margin-bottom: var(--space-5);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
   }
 
   .hero-name {
-    font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+    font-size: clamp(1.85rem, 3.8vw, 2.75rem);
     font-weight: 700;
     letter-spacing: -0.03em;
-    line-height: 1.15;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25em;
-  }
-
-  .name-primary {
+    line-height: 1.12;
     color: var(--text);
+    margin-bottom: var(--space-2);
   }
 
-  .name-role {
+  .hero-role {
+    font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+    font-weight: 400;
+    letter-spacing: -0.015em;
     color: var(--text-secondary);
-    font-weight: 500;
+    line-height: 1.3;
   }
 
   .name-slash {
     color: var(--text-tertiary);
-    margin-inline: 0.12em;
+    margin-inline: 0.2em;
   }
 
   .hero-bio {
-    font-size: clamp(1rem, 0.96rem + 0.25vw, 1.125rem);
-    line-height: 1.6;
+    font-size: clamp(0.98rem, 0.94rem + 0.22vw, 1.09rem);
+    line-height: 1.65;
     color: var(--text);
-    max-width: 100%;
+    max-width: 68ch;
     margin-bottom: var(--space-8);
   }
 
@@ -288,7 +258,6 @@ const fanPolaroids = POLAROIDS.slice(0, 8);
     display: grid;
     grid-template-columns: 1fr;
     gap: var(--space-3) var(--space-8);
-    margin-bottom: var(--space-10);
   }
 
   @media (min-width: 640px) {
@@ -301,83 +270,81 @@ const fanPolaroids = POLAROIDS.slice(0, 8);
     display: flex;
     align-items: baseline;
     gap: var(--space-3);
-    font-size: 1.0625rem;
+    font-size: 0.98rem;
     line-height: 1.45;
   }
 
   .highlight-bullet {
     flex: 0 0 auto;
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
     border-radius: var(--radius-full);
     background-color: var(--text);
     transform: translateY(-1px);
   }
 
+  /* Decorative fan hidden on mobile to prevent any text crowding */
   .polaroid-fan {
-    position: relative;
-    width: 100%;
-    height: 142px;
-    margin-top: auto;
-    pointer-events: none;
-    -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
-  }
-
-  .polaroid-stage {
-    position: relative;
-    width: min(1160px, 100vw);
-    height: 100%;
-    margin-inline: auto;
-  }
-
-  .polaroid {
-    position: absolute;
-    left: var(--px);
-    bottom: -36px;
-    width: clamp(92px, 18vw, var(--pw));
-    margin: 0;
-    z-index: var(--pz);
-    pointer-events: auto;
-    transform: translateY(var(--py)) rotate(var(--rot));
-    transition: transform var(--duration-base) var(--ease-spring);
-  }
-
-  .polaroid.is-mobile-hidden {
     display: none;
   }
 
   @media (min-width: 768px) {
-    .polaroid.is-mobile-hidden {
+    .polaroid-fan {
       display: block;
+      position: relative;
+      width: 100%;
+      height: 126px;
+      margin-top: var(--space-4);
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(to bottom, #000 52%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 52%, transparent 100%);
     }
-  }
 
-  .polaroid-frame {
-    background-color: #ffffff;
-    padding: 7px 7px 20px;
-    border-radius: 2px;
-    box-shadow:
-      0 4px 14px rgba(0, 0, 0, 0.14),
-      0 1px 3px rgba(0, 0, 0, 0.08);
-    border: 1px solid rgba(0, 0, 0, 0.06);
-  }
+    .polaroid-stage {
+      position: relative;
+      width: min(1060px, 100vw);
+      height: 100%;
+      margin-inline: auto;
+    }
 
-  :global([data-theme='dark']) .polaroid-frame {
-    background-color: #242424;
-    border-color: rgba(255, 255, 255, 0.1);
-  }
+    .polaroid {
+      position: absolute;
+      left: var(--px);
+      bottom: -36px;
+      width: clamp(104px, 13vw, var(--pw));
+      margin: 0;
+      z-index: var(--pz);
+      pointer-events: auto;
+      transform: translateY(var(--py)) rotate(var(--rot));
+      transition: transform var(--duration-base) var(--ease-spring);
+    }
 
-  .polaroid-img {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-  }
+    .polaroid-frame {
+      background-color: #ffffff;
+      padding: 6px 6px 18px;
+      border-radius: 2px;
+      box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.14),
+        0 1px 3px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
 
-  @media (hover: hover) and (pointer: fine) {
-    .polaroid:hover {
-      z-index: 20;
-      transform: translateY(calc(var(--py) - 12px)) rotate(0deg);
+    :global([data-theme='dark']) .polaroid-frame {
+      background-color: #242424;
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .polaroid-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .polaroid:hover {
+        z-index: 20;
+        transform: translateY(calc(var(--py) - 12px)) rotate(0deg);
+      }
     }
   }
 </style>

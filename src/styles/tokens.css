@@ -56,9 +56,9 @@
     --space-24: 6rem;
 
     /* Layout */
-    --container-max: 920px;
+    --container-max: 860px;
     --container-gutter: clamp(1.25rem, 4vw, 2.5rem);
-    --header-height: 3.75rem;
+    --header-height: 3.5rem;
 
     /* Radius */
     --radius-xs: 0.25rem;
