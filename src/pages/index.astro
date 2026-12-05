@@ -11,7 +11,11 @@ import ListControls from '@/components/ui/ListControls.astro';
 import { SITE, SOCIAL_LINKS } from '@/data/site';
 import { EXPERIENCE } from '@/data/experience';
 import { FEATURED_PROJECTS, OTHER_PROJECTS } from '@/data/projects';
-import { SCHOOL_EDUCATION, UNIVERSITY_EDUCATION } from '@/data/education';
+import {
+  RELEVANT_COURSEWORK,
+  SCHOOL_EDUCATION,
+  UNIVERSITY_EDUCATION,
+} from '@/data/education';
 import { SKILL_GROUPS } from '@/data/skills';
 import { COMPETITIONS_LIST } from '@/data/competitions';
 import cpStats from '@/data/cp-stats.json';
@@ -121,7 +125,7 @@ const [emailUser, emailDomain] = SITE.email.split('@');
       <div class="featured-stack">
         {
           FEATURED_PROJECTS.map((project) => (
-            <article class="surface-card proj-card">
+            <article class="proj-card">
               <div class="proj-top">
                 <div class="cluster">
                   <span class="mono text-muted proj-year">{project.year}</span>
@@ -136,7 +140,7 @@ const [emailUser, emailDomain] = SITE.email.split('@');
                       rel="noopener noreferrer"
                       aria-label={`${project.title} repository (opens in new tab)`}
                     >
-                      Repo &#8599;
+                      {project.repoLabel ?? 'Repo'} &#8599;
                     </a>
                   )}
                   {project.repoUrl && project.liveUrl && (
@@ -156,14 +160,7 @@ const [emailUser, emailDomain] = SITE.email.split('@');
                 </div>
               </div>
               <h3 class="proj-title">
-                <span
-                  data-hover-card
-                  data-hover-tag={project.category}
-                  data-hover-title={project.title}
-                  data-hover-metric={project.metric ?? project.period}
-                >
-                  {project.title}
-                </span>
+                {project.title}
                 {isDev && project.status === 'pending' && (
                   <span class="mono-badge">pending</span>
                 )}
@@ -372,14 +369,44 @@ const [emailUser, emailDomain] = SITE.email.split('@');
           {UNIVERSITY_EDUCATION.bullets.map((b) => <li>{b}</li>)}
         </ul>
 
-        <Disclosure
-          title="Favorite courses"
-          meta={`${UNIVERSITY_EDUCATION.courses.length} courses`}
-        >
-          <ul class="courses-grid">
-            {UNIVERSITY_EDUCATION.courses.map((course) => <li>{course}</li>)}
-          </ul>
-        </Disclosure>
+        <section class="coursework" aria-labelledby="relevant-coursework-heading">
+          <header class="coursework-head">
+            <h3 id="relevant-coursework-heading">Relevant Coursework</h3>
+            <p>
+              Selected undergraduate coursework highlighting academic strengths in
+              computer science, mathematics, and artificial intelligence.
+            </p>
+          </header>
+          <table class="coursework-table">
+            <thead>
+              <tr>
+                <th scope="col">Course</th>
+                <th scope="col">Grade</th>
+                <th scope="col">Relevance</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                RELEVANT_COURSEWORK.map((item) => (
+                  <tr>
+                    <td class="coursework-name">{item.course}</td>
+                    <td>
+                      <span
+                        class:list={[
+                          'mono-badge',
+                          item.grade === 'A+' && 'mono-badge--accent',
+                        ]}
+                      >
+                        {item.grade}
+                      </span>
+                    </td>
+                    <td class="coursework-relevance">{item.relevance}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </section>
       </article>
 
       <div class="school-grid">
@@ -584,16 +611,22 @@ const [emailUser, emailDomain] = SITE.email.split('@');
 
   .featured-stack {
     display: grid;
-    gap: var(--space-4);
+    gap: 0;
   }
 
   .proj-card {
     display: grid;
     gap: var(--space-3);
+    padding: var(--space-5) 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    transition: none;
 
-    &:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent);
+    &:last-child {
+      border-bottom: 1px solid var(--border);
     }
   }
 
@@ -684,14 +717,92 @@ const [emailUser, emailDomain] = SITE.email.split('@');
     font-size: var(--text-mono);
   }
 
-  .courses-grid {
-    margin: 0;
-    padding-left: var(--space-5);
+  .coursework {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: var(--space-1) var(--space-6);
+    gap: var(--space-3);
+    padding-top: var(--space-2);
+  }
+
+  .coursework-head {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .coursework-head h3 {
+    font-size: var(--text-base);
+    font-weight: 600;
+  }
+
+  .coursework-head p {
+    max-width: 62ch;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  .coursework-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
     font-size: var(--text-xs);
-    color: var(--text);
+  }
+
+  .coursework-table th,
+  .coursework-table td {
+    padding: 0.55rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+  }
+
+  .coursework-table th {
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
+    font-weight: 500;
+  }
+
+  .coursework-table th:nth-child(1) {
+    width: 43%;
+  }
+
+  .coursework-table th:nth-child(2) {
+    width: 14%;
+  }
+
+  .coursework-table th:nth-child(3) {
+    width: 43%;
+  }
+
+  .coursework-name {
+    font-weight: 500;
+  }
+
+  .coursework-relevance {
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 520px) {
+    .coursework-table {
+      font-size: 11px;
+    }
+
+    .coursework-table th,
+    .coursework-table td {
+      padding: 0.5rem 0.3rem;
+    }
+
+    .coursework-table th:nth-child(1) {
+      width: 42%;
+    }
+
+    .coursework-table th:nth-child(2) {
+      width: 15%;
+    }
+
+    .coursework-table th:nth-child(3) {
+      width: 43%;
+    }
   }
 
   .school-grid {

@@ -105,7 +105,7 @@ export function initMomentsBoard(): void {
 
       const scrolledPast = Math.max(0, -r.top);
       const exitRatio = total > 0 ? scrolledPast / total : 0;
-      const rawExit = exitRatio > 0.5 ? Math.min(1, (exitRatio - 0.5) / 0.5) : 0;
+      const rawExit = exitRatio > 0.25 ? Math.min(1, (exitRatio - 0.25) / 0.75) : 0;
       const exitP = smoothstep(rawExit);
 
       const exitTargetScale = Math.max(restScale, 0.72);

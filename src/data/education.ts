@@ -16,6 +16,49 @@ export interface SchoolEntry {
   score: string;
 }
 
+export interface RelevantCourseworkItem {
+  course: string;
+  grade: 'A+' | 'A';
+  relevance: string;
+}
+
+export const RELEVANT_COURSEWORK: RelevantCourseworkItem[] = [
+  { course: 'Artificial Intelligence', grade: 'A+', relevance: 'Direct AI relevance' },
+  { course: 'Machine Learning', grade: 'A+', relevance: 'Essential for ML career' },
+  {
+    course: 'Probability & Statistical Numerical Methods',
+    grade: 'A+',
+    relevance: 'Important ML foundation',
+  },
+  {
+    course: 'Object Oriented Programming using C++',
+    grade: 'A+',
+    relevance: 'Programming foundation',
+  },
+  { course: 'Computer Organization', grade: 'A+', relevance: 'Core CS foundation' },
+  { course: 'Discrete Mathematics', grade: 'A', relevance: 'Theoretical CS foundation' },
+  {
+    course: 'Design & Analysis of Algorithms',
+    grade: 'A',
+    relevance: 'Important for MSCS',
+  },
+  { course: 'Data Structures', grade: 'A', relevance: 'Core CS and interviews' },
+  { course: 'Software Engineering', grade: 'A', relevance: 'Software development' },
+  { course: 'Computer Programming', grade: 'A', relevance: 'Programming foundation' },
+  { course: 'Cryptography', grade: 'A', relevance: 'Mathematics and security' },
+  { course: 'Enterprise Java', grade: 'A', relevance: 'Software engineering' },
+  {
+    course: 'Engineering Mathematics-I',
+    grade: 'A',
+    relevance: 'Mathematical foundation',
+  },
+  {
+    course: 'Engineering Mathematics-II',
+    grade: 'A+',
+    relevance: 'Mathematical foundation',
+  },
+];
+
 export const UNIVERSITY_EDUCATION: EducationDetail = {
   monogram: 'IIIT',
   institution: 'Indian Institute of Information Technology (IIIT), Sonepat',

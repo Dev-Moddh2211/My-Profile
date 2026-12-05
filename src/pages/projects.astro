@@ -65,7 +65,7 @@ const isDev = import.meta.env.DEV;
           PROJECTS.map((project) => {
             const catSlug = slugify(project.category);
             return (
-              <article class="surface-card project-card" data-category={catSlug}>
+              <article class="project-card" data-category={catSlug}>
                 <div class="project-top">
                   <div class="cluster">
                     <span class="mono text-muted project-year">{project.period}</span>
@@ -83,7 +83,7 @@ const isDev = import.meta.env.DEV;
                         rel="noopener noreferrer"
                         aria-label={`${project.title} repository (opens in new tab)`}
                       >
-                        Repo &#8599;
+                        {project.repoLabel ?? 'Repo'} &#8599;
                       </a>
                     )}
                     {project.repoUrl && project.liveUrl && (
@@ -192,16 +192,14 @@ const isDev = import.meta.env.DEV;
 
   .projects-stack {
     display: grid;
-    gap: var(--space-4);
+    border-top: 1px solid var(--border);
   }
 
   .project-card {
     display: grid;
     gap: var(--space-3);
-
-    &:hover {
-      transform: translateY(-2px);
-    }
+    padding: var(--space-5) 0;
+    border-bottom: 1px solid var(--border);
   }
 
   .project-top {

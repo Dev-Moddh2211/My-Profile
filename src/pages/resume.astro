@@ -1,16 +1,12 @@
 ---
-import { existsSync } from 'node:fs';
-import path from 'node:path';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { SITE, SOCIAL_LINKS } from '@/data/site';
-import { TIMELINE } from '@/data/timeline';
+import { EXPERIENCE } from '@/data/experience';
 import { PROJECTS } from '@/data/projects';
 import { SCHOOL_EDUCATION, UNIVERSITY_EDUCATION } from '@/data/education';
 import { SKILL_GROUPS } from '@/data/skills';
 import { COMPETITIONS_LIST } from '@/data/competitions';
 
-const pdfPath = path.resolve('public/resume/Dev-Moddh-Resume.pdf');
-const hasPdf = existsSync(pdfPath);
 const isDev = import.meta.env.DEV;
 ---
 
@@ -22,30 +18,36 @@ const isDev = import.meta.env.DEV;
           <div>
             <h1>{SITE.name}</h1>
             <p class="text-muted">
-              {SITE.role} &middot; {SITE.location} &middot; {SITE.email}
+              {SITE.role} &middot; Ahmedabad, Gujarat &middot;{' '}
+              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
             </p>
           </div>
           <div class="cluster no-print">
             <button
               type="button"
               class="btn mono"
-              onclick="window.print()"
+              data-print-resume
               aria-label="Print or save as PDF"
             >
               Print / Save PDF
             </button>
-            {
-              hasPdf && (
-                <a
-                  class="btn btn--primary mono"
-                  href="/resume/Dev-Moddh-Resume.pdf"
-                  download
-                >
-                  Download PDF
-                </a>
-              )
-            }
           </div>
+        </div>
+        <div class="resume-downloads no-print" aria-label="Download résumé versions">
+          <a
+            class="btn btn--primary mono"
+            href="/resume/Dev-Ashishkumar-Moddh-MSCS.pdf"
+            download="Dev-Ashishkumar-Moddh-MSCS.pdf"
+          >
+            Download MSCS résumé
+          </a>
+          <a
+            class="btn mono"
+            href="/resume/Dev-Ashishkumar-Moddh-Job.pdf"
+            download="Dev-Ashishkumar-Moddh-Job.pdf"
+          >
+            Download job résumé
+          </a>
         </div>
         <div class="cluster">
           {
@@ -108,12 +110,23 @@ const isDev = import.meta.env.DEV;
       <section class="resume-sec stack-sm">
         <h2 class="resume-h2 mono">Experience &amp; Milestones</h2>
         {
-          TIMELINE.filter((t) => t.badge === 'Experience').map((item) => (
+          EXPERIENCE.map((item) => (
             <div class="resume-entry">
               <div class="row-between">
-                <strong>{item.title}</strong>
+                <span>
+                  <strong>{item.company}</strong> · {item.role}
+                  {item.url && (
+                    <>
+                      {' · '}
+                      <a href={item.url} target="_blank" rel="noopener noreferrer">
+                        {item.urlLabel ?? 'Link'}
+                      </a>
+                    </>
+                  )}
+                </span>
                 <span class="mono text-muted">{item.period}</span>
               </div>
+              <p class="mono text-muted resume-tech">{item.location}</p>
               <ul class="resume-bullets">
                 {item.bullets
                   .filter((b) => isDev || b.status === 'confirmed')
@@ -136,6 +149,21 @@ const isDev = import.meta.env.DEV;
                 <span class="mono text-muted">{proj.period}</span>
               </div>
               <p class="mono text-muted resume-tech">{proj.tech.join(' · ')}</p>
+              {(proj.repoUrl || proj.liveUrl) && (
+                <p class="mono resume-project-links">
+                  {proj.repoUrl && (
+                    <a href={proj.repoUrl} target="_blank" rel="noopener noreferrer">
+                      {proj.repoLabel ?? 'GitHub'} &#8599;
+                    </a>
+                  )}
+                  {proj.repoUrl && proj.liveUrl && <span aria-hidden="true"> · </span>}
+                  {proj.liveUrl && (
+                    <a href={proj.liveUrl} target="_blank" rel="noopener noreferrer">
+                      Live site &#8599;
+                    </a>
+                  )}
+                </p>
+              )}
               <ul class="resume-bullets">
                 {proj.highlights
                   .filter((h) => isDev || h.status === 'confirmed')
@@ -154,7 +182,16 @@ const isDev = import.meta.env.DEV;
           COMPETITIONS_LIST.map((comp) => (
             <div class="row-between">
               <span>
-                <strong>{comp.title}</strong> —{' '}
+                <strong>
+                  {comp.url ? (
+                    <a href={comp.url} target="_blank" rel="noopener noreferrer">
+                      {comp.title}
+                    </a>
+                  ) : (
+                    comp.title
+                  )}
+                </strong>{' '}
+                —{' '}
                 {comp.details
                   .filter((d) => isDev || d.status === 'confirmed')
                   .map((d) => d.text)
@@ -169,6 +206,14 @@ const isDev = import.meta.env.DEV;
   </article>
 </BaseLayout>
 
+<script>
+  document
+    .querySelector<HTMLButtonElement>('[data-print-resume]')
+    ?.addEventListener('click', () => {
+      window.print();
+    });
+</script>
+
 <style>
   .resume-head {
     padding-top: var(--space-4);
@@ -182,6 +227,12 @@ const isDev = import.meta.env.DEV;
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--space-4);
+  }
+
+  .resume-downloads {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
 
   .resume-sec {
@@ -225,6 +276,10 @@ const isDev = import.meta.env.DEV;
     margin-bottom: var(--space-3);
   }
 
+  .resume-project-links {
+    font-size: var(--text-xs);
+  }
+
   .resume-bullets {
     margin: 0;
     padding-left: var(--space-5);
@@ -234,33 +289,76 @@ const isDev = import.meta.env.DEV;
 
   @media print {
     @page {
-      size: A4;
-      margin: 12mm 14mm;
+      size: Letter;
+      margin: 0.45in 0.55in;
     }
 
+    :global(html),
     :global(body) {
       background: #ffffff !important;
       color: #000000 !important;
-      font-size: 10pt;
-      line-height: 1.35;
+      font-size: 9pt;
+      line-height: 1.28;
+      min-height: 0;
+      overflow: visible;
     }
 
     :global(body::before),
+    :global(.skip-link),
     :global(.site-header),
     :global(.site-footer),
     :global(.announcement-bar),
+    :global(.peel-wrap),
+    :global(.tick-rail),
+    :global(#bottom-dock),
+    :global(#pixel-pet),
     .no-print {
       display: none !important;
     }
 
     .resume-doc {
-      padding-block: 0;
+      display: block;
+      padding: 0 !important;
+    }
+
+    .resume-doc :global(.container) {
+      width: 100%;
+      max-width: none;
+      padding-inline: 0;
+      gap: 12pt;
+    }
+
+    .resume-head,
+    .resume-sec {
+      border-color: #999999;
+    }
+
+    .resume-head {
+      padding-block: 0 6pt;
     }
 
     .resume-sec {
-      break-inside: avoid;
+      break-inside: auto;
       padding-bottom: 6pt;
-      margin-bottom: 6pt;
+      margin-bottom: 0;
+    }
+
+    .resume-h2,
+    .resume-entry > .row-between {
+      break-after: avoid;
+    }
+
+    .resume-entry {
+      break-inside: avoid-page;
+    }
+
+    .resume-bullets {
+      gap: 1pt;
+    }
+
+    :global(a) {
+      color: #000000 !important;
+      text-decoration: underline;
     }
   }
 </style>

@@ -18,6 +18,7 @@ const ProjectSchema = z.object({
   tech: z.array(z.string()).min(1),
   highlights: z.array(HighlightItemSchema).min(1),
   repoUrl: z.string().url().optional(),
+  repoLabel: z.string().optional(),
   liveUrl: z.string().url().optional(),
   writeupUrl: z.string().optional(),
 });
@@ -68,7 +69,7 @@ const RAW_PROJECTS: Project[] = [
     year: '2026',
     period: 'Sep – Oct 2026',
     category: 'AI / RAG',
-    featured: true,
+    featured: false,
     status: 'confirmed',
     metric: '17 indexed chunks · 34 automated tests',
     repoUrl: 'https://github.com/Dev-Moddh2211/Resonate-AI',
@@ -110,7 +111,7 @@ const RAW_PROJECTS: Project[] = [
     metric: '4 languages · Docker sandbox · 50+ test suite',
     repoUrl: 'https://github.com/Dev-Moddh2211/Code_Arena',
     summary:
-      'Multi-language online coding judge with Docker-sandboxed execution, compiler diagnostics, and Monaco Editor workspace.',
+      'Browser-based online judge with a split problem and Monaco coding workspace, test-case and console panels, and Docker-sandboxed execution.',
     tech: [
       'Python',
       'FastAPI',
@@ -178,11 +179,12 @@ const RAW_PROJECTS: Project[] = [
     year: '2026',
     period: 'Apr 2026',
     category: 'ML',
-    featured: false,
+    featured: true,
     status: 'confirmed',
     repoUrl: 'https://github.com/Dev-Moddh2211',
+    repoLabel: 'GitHub profile',
     summary:
-      'Sequence-aware speech emotion recognizer using 425-dim acoustic features, 3-layer BiLSTM with attention, SHAP explainability, and Markov forecasting.',
+      'Sequence-aware speech emotion recognition using acoustic features, a BiLSTM attention model, actor-independent evaluation, explainability, and emotion forecasting.',
     tech: [
       'Python',
       'PyTorch',
@@ -194,12 +196,16 @@ const RAW_PROJECTS: Project[] = [
     ],
     highlights: [
       {
-        text: 'B.Tech minor project under Dr. Ashish Ranjan. Evaluated on RAVDESS (2,452 utterances, 24 actors) using strict 24-fold Leave-One-Actor-Out CV with train-only normalization.',
+        text: 'B.Tech minor project under Dr. Ashish Ranjan. Built 425-dimensional acoustic features and a three-layer BiLSTM with scaled dot-product attention over a six-utterance context window, using 2,452 RAVDESS utterances from 24 actors.',
         status: 'confirmed',
       },
       {
-        text: 'Results framing (64.9% BiLSTM vs 61.8% SVM-RBF) pending label-order caveat decision in PROFILE.md.',
-        status: 'pending',
+        text: 'Evaluated with 24-fold Leave-One-Actor-Out cross-validation and train-only normalization; the BiLSTM reached 64.9% accuracy versus 61.8% for SVM-RBF, and a BiLSTM + Transformer + SVM ensemble reached 68.1%.',
+        status: 'confirmed',
+      },
+      {
+        text: 'Added feature ablations, SHAP and attention analysis, and a Markov-chain module to forecast the next emotion.',
+        status: 'confirmed',
       },
     ],
   },
@@ -209,7 +215,7 @@ const RAW_PROJECTS: Project[] = [
     year: '2026',
     period: 'Jan – Apr 2026',
     category: 'Full-Stack',
-    featured: false,
+    featured: true,
     status: 'confirmed',
     liveUrl: 'https://www.modisamajpatan.com',
     summary:
@@ -217,11 +223,15 @@ const RAW_PROJECTS: Project[] = [
     tech: ['Next.js', 'React', 'TypeScript', 'Supabase', 'PostgreSQL', 'Vercel'],
     highlights: [
       {
-        text: 'Centralized bilingual (Gujarati/English) i18n system and role-based admin portal for registration review.',
+        text: 'Solely designed, built, and deployed the bilingual Gujarati-English platform, including Supabase authentication, centralized internationalization, and role-based registration review.',
         status: 'confirmed',
       },
       {
         text: 'Analyzed demographic profile across 5,200+ registered members; recorded 3K+ active users, 37K views, and 9.1K sessions (Sep–Nov 2026).',
+        status: 'confirmed',
+      },
+      {
+        text: 'The analysis found education attainment was markedly low relative to income; community leaders responded with easier education-financing access and new student schemes.',
         status: 'confirmed',
       },
     ],
@@ -232,21 +242,59 @@ const RAW_PROJECTS: Project[] = [
     year: '2026',
     period: 'May – Jul 2026',
     category: 'ML',
-    featured: false,
+    featured: true,
     status: 'confirmed',
+    liveUrl: 'https://stock-selector-ml.vercel.app/#export',
     summary:
-      'ML equity research dashboard evaluating 355 Indian stocks across 22 sectors with 554 engineered features and SHAP explanations.',
-    tech: ['Python', 'LightGBM', 'XGBoost', 'scikit-learn', 'SHAP', 'Chart.js', 'Vercel'],
+      'Investment intelligence platform that screens Indian equities and compares machine-learning strategies, with SHAP explanations, stock archetypes, outlier detection, and an interactive dashboard.',
+    tech: [
+      'Python',
+      'LightGBM',
+      'XGBoost',
+      'scikit-learn',
+      'SHAP',
+      'BeautifulSoup',
+      'Pandas',
+      'NumPy',
+      'Chart.js',
+      'Vercel',
+    ],
     highlights: [
       {
-        text: '4 ML-driven strategies (LightGBM, XGBoost, Ridge) with 25-run bootstrap stability scoring, K-Means archetypes, and LOF outlier detection.',
+        text: 'Collected mutual-fund holdings and evaluated 355 Indian stocks across 22 sectors using 599 engineered features and 25-run bootstrap stability scoring.',
+        status: 'confirmed',
+      },
+      {
+        text: 'Compared four strategies using LightGBM, XGBoost, and Ridge; applied SHAP, K-Means, and Local Outlier Factor to explain predictions, identify financial archetypes, and flag outlier stocks.',
+        status: 'confirmed',
+      },
+      {
+        text: 'Deployed an interactive Chart.js dashboard with rankings, financial metrics, and model insights.',
         status: 'confirmed',
       },
     ],
   },
 ];
 
-export const PROJECTS: Project[] = z.array(ProjectSchema).parse(RAW_PROJECTS);
+const PROJECT_ORDER = [
+  'document-copilot',
+  'emotion-chain',
+  'code-arena',
+  'modi-samaj-patan',
+  'mutual-fund-intelligence',
+];
+
+export const PROJECTS: Project[] = z
+  .array(ProjectSchema)
+  .parse(RAW_PROJECTS)
+  .sort((a, b) => {
+    const aOrder = PROJECT_ORDER.indexOf(a.id);
+    const bOrder = PROJECT_ORDER.indexOf(b.id);
+    return (
+      (aOrder < 0 ? PROJECT_ORDER.length : aOrder) -
+      (bOrder < 0 ? PROJECT_ORDER.length : bOrder)
+    );
+  });
 export const FEATURED_PROJECTS = PROJECTS.filter((p) => p.featured);
 export const OTHER_PROJECTS = PROJECTS.filter((p) => !p.featured);
 export const PROJECT_CATEGORIES = Array.from(new Set(PROJECTS.map((p) => p.category)));
