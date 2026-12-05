@@ -79,6 +79,10 @@ export function initMomentsBoard(): void {
     return;
   }
 
+  let nudgeStarted = false;
+  let nudgeCancelled = false;
+  let triggerSlideNudge: (() => void) | null = null;
+
   // Scroll-driven breakout runway progress via IntersectionObserver + shared rAF
   if (window.innerWidth >= 800 && 'IntersectionObserver' in window) {
     let unregBreakout: (() => void) | null = null;
@@ -99,6 +103,10 @@ export function initMomentsBoard(): void {
 
       const expanded = entryP > 0.3 && exitP < 0.7;
       document.documentElement.dataset.boardExpanded = expanded ? 'true' : 'false';
+
+      if (entryP > 0.75) {
+        triggerSlideNudge?.();
+      }
 
       if (blurOverlay) {
         const blurAmt =
@@ -137,6 +145,7 @@ export function initMomentsBoard(): void {
   let pinchDist = 0;
 
   const markInteracted = () => {
+    nudgeCancelled = true;
     if (hint && hint.style.opacity !== '0') hint.style.opacity = '0';
   };
 
@@ -145,6 +154,30 @@ export function initMomentsBoard(): void {
     tx = Math.min(360, Math.max(-520, tx));
     ty = Math.min(220, Math.max(-340, ty));
     canvas.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${scale.toFixed(3)})`;
+  };
+
+  triggerSlideNudge = () => {
+    if (nudgeStarted || nudgeCancelled || getSettings().reducedEffects) return;
+    nudgeStarted = true;
+    const t0 = performance.now();
+    const dur = 1150;
+    const unregNudge = registerRaf((now) => {
+      if (nudgeCancelled || dragging) {
+        unregNudge();
+        return;
+      }
+      const u = Math.min(1, (now - t0) / dur);
+      const wave = Math.sin(u * Math.PI);
+      tx = -42 * wave;
+      ty = -8 * wave;
+      applyTransform();
+      if (u >= 1) {
+        tx = 0;
+        ty = 0;
+        applyTransform();
+        unregNudge();
+      }
+    });
   };
 
   const stopInertia = () => {

@@ -190,18 +190,66 @@ const optimized = await Promise.all(
   }
 
   .corkboard-frame {
+    position: relative;
     --rest: 0.6;
     --p: 0;
     width: 100%;
     height: 70svh;
-    padding: 12px;
-    border-radius: 10px;
-    background: linear-gradient(155deg, #f3e4c2, #ead7ad 55%, #d6be8c);
+    padding: 15px;
+    border-radius: 6px;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 250, 238, 0.35),
+        transparent 22%,
+        rgba(92, 62, 24, 0.18)
+      ),
+      linear-gradient(148deg, #ebd7b1 0%, #dfc494 46%, #caa76e 100%);
+    border: 1px solid rgba(120, 84, 38, 0.35);
     box-shadow:
-      inset 0 2px 2px rgba(255, 255, 255, 0.65),
-      inset 0 -2px 4px rgba(105, 77, 36, 0.25),
-      0 14px 36px rgba(23, 23, 23, 0.14);
+      inset 0 2px 2px rgba(255, 252, 244, 0.8),
+      inset 0 -2px 4px rgba(105, 72, 28, 0.32),
+      0 18px 42px rgba(20, 16, 12, 0.22),
+      0 4px 12px rgba(20, 16, 12, 0.12);
     transform-origin: center center;
+
+    /* 45-degree mitered wooden corner seams */
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background:
+        linear-gradient(
+            45deg,
+            transparent 47%,
+            rgba(94, 62, 24, 0.28) 50%,
+            transparent 53%
+          )
+          top left / 16px 16px no-repeat,
+        linear-gradient(
+            -45deg,
+            transparent 47%,
+            rgba(94, 62, 24, 0.28) 50%,
+            transparent 53%
+          )
+          top right / 16px 16px no-repeat,
+        linear-gradient(
+            -45deg,
+            transparent 47%,
+            rgba(94, 62, 24, 0.28) 50%,
+            transparent 53%
+          )
+          bottom left / 16px 16px no-repeat,
+        linear-gradient(
+            45deg,
+            transparent 47%,
+            rgba(94, 62, 24, 0.28) 50%,
+            transparent 53%
+          )
+          bottom right / 16px 16px no-repeat;
+    }
   }
 
   @media (min-width: 800px) {
@@ -263,11 +311,14 @@ const optimized = await Promise.all(
     position: relative;
     width: 100%;
     height: 100%;
-    border-radius: 4px;
+    border-radius: 3px;
+    border: 1px solid rgba(68, 40, 14, 0.38);
     background-color: #b98b57;
     background-repeat: repeat;
     background-size: 256px 256px;
-    box-shadow: inset 0 0 28px rgba(58, 34, 12, 0.32);
+    box-shadow:
+      inset 0 4px 12px rgba(42, 22, 6, 0.44),
+      inset 0 0 28px rgba(58, 34, 12, 0.34);
     overflow: hidden;
     cursor: grab;
     touch-action: pan-y;
