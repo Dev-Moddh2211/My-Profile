@@ -28,7 +28,7 @@ export const TIMELINE: TimelineEntry[] = [
   {
     title: 'Full-Stack Developer (Freelance) — Modi Samaj Patan',
     badge: 'Experience',
-    period: '2026',
+    period: 'Jan – Apr 2026',
     periodStatus: 'confirmed',
     location: 'Remote',
     bullets: [
@@ -41,8 +41,8 @@ export const TIMELINE: TimelineEntry[] = [
         status: 'confirmed',
       },
       {
-        text: 'Dates (Jan–Feb vs Jan–Apr 2026) and post-launch traffic numbers pending confirmation.',
-        status: 'pending',
+        text: 'Analyzed demographic profile across 5,200+ registered members; post-launch (Sep–Nov 2026) recorded 3K+ active users, 37K views, and 9.1K sessions (~88% mobile).',
+        status: 'confirmed',
       },
     ],
   },

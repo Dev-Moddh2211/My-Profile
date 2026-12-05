@@ -34,6 +34,7 @@ const RAW_PROJECTS: Project[] = [
     featured: true,
     status: 'confirmed',
     metric: '<200ms hybrid retrieval · 5,000+ SEC chunks',
+    repoUrl: 'https://github.com/Dev-Moddh2211/Document-Copilot-',
     summary:
       'AI document research app answering questions across SEC financial filings with hybrid retrieval, local ONNX embeddings, and SSE streaming.',
     tech: [
@@ -68,8 +69,10 @@ const RAW_PROJECTS: Project[] = [
     period: 'Sep – Oct 2026',
     category: 'AI / RAG',
     featured: true,
-    status: 'pending',
-    metric: 'Local RAG + deterministic rules (figures pending)',
+    status: 'confirmed',
+    metric: '17 indexed chunks · 34 automated tests',
+    repoUrl: 'https://github.com/Dev-Moddh2211/Resonate-AI',
+    liveUrl: 'https://resonate-ai-chi.vercel.app/',
     summary:
       'Business-loan qualification assistant combining deterministic rules, conversation state, human escalation, and a grounded local RAG knowledge base.',
     tech: [
@@ -83,12 +86,16 @@ const RAW_PROJECTS: Project[] = [
     ],
     highlights: [
       {
-        text: 'Deterministic qualification rules and structured conversation state with human escalation for review cases.',
+        text: 'Deterministic qualification rules, structured conversation state, and human escalation without generating unsupported loan decisions or terms.',
         status: 'confirmed',
       },
       {
-        text: 'Figures, dates (Sep–Oct 2026), and Live status pending confirmation.',
-        status: 'pending',
+        text: 'Traceable knowledge-base pipeline with PII redaction, section-aware chunking, deterministic embeddings, and citation gating across 17 indexed chunks.',
+        status: 'confirmed',
+      },
+      {
+        text: 'Evaluation and reliability workflows with 34 automated tests, transcript replay, confidence nudges, cooldowns, and ASR failure paths.',
+        status: 'confirmed',
       },
     ],
   },
@@ -101,6 +108,7 @@ const RAW_PROJECTS: Project[] = [
     featured: true,
     status: 'confirmed',
     metric: '4 languages · Docker sandbox · 50+ test suite',
+    repoUrl: 'https://github.com/Dev-Moddh2211/Code_Arena',
     summary:
       'Multi-language online coding judge with Docker-sandboxed execution, compiler diagnostics, and Monaco Editor workspace.',
     tech: [
@@ -134,7 +142,10 @@ const RAW_PROJECTS: Project[] = [
     period: 'Sep – Oct 2026',
     category: 'AI / RAG',
     featured: false,
-    status: 'pending',
+    status: 'confirmed',
+    metric: '16 safety policies · 18 automated tests',
+    repoUrl: 'https://github.com/Dev-Moddh2211/weather-advisory-bot',
+    liveUrl: 'https://weather-advisory-bot-kappa.vercel.app/',
     summary:
       'LangGraph advisory workflow combining structured intent extraction, Open-Meteo live weather, and a deterministic SOP policy engine.',
     tech: [
@@ -148,12 +159,16 @@ const RAW_PROJECTS: Project[] = [
     ],
     highlights: [
       {
-        text: 'LangGraph workflow with structured intent extraction and Open-Meteo weather integration.',
+        text: 'LangGraph AI workflow combining Gemini-powered intent extraction, location resolution, Open-Meteo weather retrieval, and policy-grounded responses.',
         status: 'confirmed',
       },
       {
-        text: 'Figures (16 policies, 18 tests), dates, and Live status pending confirmation.',
-        status: 'pending',
+        text: 'Configurable SOP policy engine with 16 safety policies, Pydantic validation, bounded retries, and explicit failure branches.',
+        status: 'confirmed',
+      },
+      {
+        text: 'Automated evaluation suite covering policy matching, follow-up session state, adversarial inputs, and citations (18 automated tests passing locally).',
+        status: 'confirmed',
       },
     ],
   },
@@ -165,6 +180,7 @@ const RAW_PROJECTS: Project[] = [
     category: 'ML',
     featured: false,
     status: 'confirmed',
+    repoUrl: 'https://github.com/Dev-Moddh2211',
     summary:
       'Sequence-aware speech emotion recognizer using 425-dim acoustic features, 3-layer BiLSTM with attention, SHAP explainability, and Markov forecasting.',
     tech: [
@@ -178,7 +194,7 @@ const RAW_PROJECTS: Project[] = [
     ],
     highlights: [
       {
-        text: 'Evaluated on RAVDESS (2,452 utterances, 24 actors) using strict 24-fold Leave-One-Actor-Out CV with train-only normalization.',
+        text: 'B.Tech minor project under Dr. Ashish Ranjan. Evaluated on RAVDESS (2,452 utterances, 24 actors) using strict 24-fold Leave-One-Actor-Out CV with train-only normalization.',
         status: 'confirmed',
       },
       {
@@ -191,10 +207,11 @@ const RAW_PROJECTS: Project[] = [
     id: 'modi-samaj-patan',
     title: 'Modi Samaj Patan — Community Platform',
     year: '2026',
-    period: '2026',
+    period: 'Jan – Apr 2026',
     category: 'Full-Stack',
     featured: false,
     status: 'confirmed',
+    liveUrl: 'https://www.modisamajpatan.com',
     summary:
       'Bilingual Gujarati-English community platform with Supabase Auth, centralized i18n, and role-based admin workflows.',
     tech: ['Next.js', 'React', 'TypeScript', 'Supabase', 'PostgreSQL', 'Vercel'],
@@ -204,8 +221,8 @@ const RAW_PROJECTS: Project[] = [
         status: 'confirmed',
       },
       {
-        text: 'Exact end month (Feb vs Apr 2026) and traffic numbers pending confirmation.',
-        status: 'pending',
+        text: 'Analyzed demographic profile across 5,200+ registered members; recorded 3K+ active users, 37K views, and 9.1K sessions (Sep–Nov 2026).',
+        status: 'confirmed',
       },
     ],
   },

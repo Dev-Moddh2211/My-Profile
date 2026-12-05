@@ -10,6 +10,8 @@ export interface ExperienceEntry {
   badge?: string;
   period: string;
   location: string;
+  url?: string;
+  urlLabel?: string;
   defaultOpen?: boolean;
   bullets: ExperienceBullet[];
 }
@@ -20,8 +22,10 @@ export const EXPERIENCE: ExperienceEntry[] = [
     company: 'Modi Samaj Patan',
     role: 'Full-Stack Developer (Freelance)',
     badge: 'Freelance',
-    period: '2026',
+    period: 'Jan – Apr 2026',
     location: 'Remote',
+    url: 'https://www.modisamajpatan.com',
+    urlLabel: 'Live site',
     defaultOpen: true,
     bullets: [
       {
@@ -33,8 +37,8 @@ export const EXPERIENCE: ExperienceEntry[] = [
         status: 'confirmed',
       },
       {
-        text: 'Exact end month (Feb vs Apr 2026) and post-launch traffic numbers pending confirmation.',
-        status: 'pending',
+        text: 'Analyzed demographic profile across 5,200+ registered members; post-launch (Sep–Nov 2026) recorded 3K+ active users, 37K views, and 9.1K sessions (~88% mobile).',
+        status: 'confirmed',
       },
     ],
   },
@@ -45,10 +49,12 @@ export const EXPERIENCE: ExperienceEntry[] = [
     badge: 'Contract',
     period: 'Dec 2024 – Jan 2025',
     location: 'Remote',
+    url: 'https://drive.google.com/file/d/1gx1PCVpyYx8bSYkW3FOtb3Jlt3pwLoRa/view?usp=sharing',
+    urlLabel: 'Verification',
     defaultOpen: false,
     bullets: [
       {
-        text: 'Evaluated hundreds of LLM-generated responses across reasoning, coding, mathematics, and instruction-following tasks.',
+        text: 'Evaluated hundreds of LLM-generated responses across reasoning, coding, mathematics, and instruction-following tasks (~84% acceptance rate).',
         status: 'confirmed',
       },
       {

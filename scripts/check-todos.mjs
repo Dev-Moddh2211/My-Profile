@@ -3,12 +3,9 @@ import path from 'node:path';
 
 const pendingItems = [
   'EmotionChain results framing (64.9% vs 61.8% label-order caveat) — marked status: pending; /lab leakage widget skipped until confirmed in docs/PROFILE.md.',
-  'Resonate AI & Weather Advisory Support Bot figures, dates, and "Live" status — marked status: pending.',
-  'Modi Samaj Patan exact end month (Feb vs Apr 2026) and traffic numbers — marked status: pending.',
-  'ICPC rank wording (177th among 2,248 teams online vs regional) — marked status: pending.',
+  'ICPC rank wording (177 out of 2,248 teams — online vs regional round still needs confirmation in docs/PROFILE.md).',
   'JEE Main Mathematics percentile (98.8) — marked status: pending.',
   'LeetCode handle — marked verified: false / status: pending.',
-  'Project repository & live demo URLs — missing in src/data/projects.ts.',
 ];
 
 const blogFiles = readdirSync(path.resolve('src/content/blog')).filter((f) =>

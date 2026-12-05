@@ -66,7 +66,22 @@ const [emailUser, emailDomain] = SITE.email.split('@');
               meta={item.period}
               open={Boolean(item.defaultOpen)}
             >
-              <p class="mono text-muted item-loc">{item.location}</p>
+              <p class="mono text-muted item-loc">
+                {item.location}
+                {item.url && (
+                  <>
+                    {' · '}
+                    <a
+                      class="inline-link"
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {item.urlLabel ?? 'Link'} &#8599;
+                    </a>
+                  </>
+                )}
+              </p>
               <ul class="bullet-list">
                 {item.bullets
                   .filter((b) => isDev || b.status === 'confirmed')
@@ -179,6 +194,33 @@ const [emailUser, emailDomain] = SITE.email.split('@');
                   extra={idx >= OTHER_INITIAL}
                 >
                   <p class="other-summary">{project.summary}</p>
+                  {(project.repoUrl || project.liveUrl) && (
+                    <div class="proj-links mono">
+                      {project.repoUrl && (
+                        <a
+                          class="inline-link"
+                          href={project.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          GitHub &#8599;
+                        </a>
+                      )}
+                      {project.repoUrl && project.liveUrl && (
+                        <span aria-hidden="true">/</span>
+                      )}
+                      {project.liveUrl && (
+                        <a
+                          class="inline-link"
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Live &#8599;
+                        </a>
+                      )}
+                    </div>
+                  )}
                   <ul class="bullet-list">
                     {project.highlights
                       .filter((h) => isDev || h.status === 'confirmed')
@@ -232,6 +274,18 @@ const [emailUser, emailDomain] = SITE.email.split('@');
                     </li>
                   ))}
               </ul>
+              {comp.url && (
+                <p class="mono" style="margin: 6px 0 0; font-size: var(--text-mono)">
+                  <a
+                    class="inline-link"
+                    href={comp.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {comp.urlLabel ?? 'Verification'} &#8599;
+                  </a>
+                </p>
+              )}
             </Disclosure>
           ))
         }
