@@ -1,0 +1,266 @@
+---
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE, SOCIAL_LINKS } from '@/data/site';
+import { TIMELINE } from '@/data/timeline';
+import { PROJECTS } from '@/data/projects';
+import { SCHOOL_EDUCATION, UNIVERSITY_EDUCATION } from '@/data/education';
+import { SKILL_GROUPS } from '@/data/skills';
+import { COMPETITIONS_LIST } from '@/data/competitions';
+
+const pdfPath = path.resolve('public/resume/Dev-Moddh-Resume.pdf');
+const hasPdf = existsSync(pdfPath);
+const isDev = import.meta.env.DEV;
+---
+
+<BaseLayout title="Résumé" description={`Résumé of ${SITE.name} — ${SITE.role}.`}>
+  <article class="section resume-doc">
+    <div class="container stack-lg">
+      <header class="resume-head stack-sm">
+        <div class="head-row">
+          <div>
+            <h1>{SITE.name}</h1>
+            <p class="text-muted">
+              {SITE.role} &middot; {SITE.location} &middot; {SITE.email}
+            </p>
+          </div>
+          <div class="cluster no-print">
+            <button
+              type="button"
+              class="btn mono"
+              onclick="window.print()"
+              aria-label="Print or save as PDF"
+            >
+              Print / Save PDF
+            </button>
+            {
+              hasPdf && (
+                <a
+                  class="btn btn--primary mono"
+                  href="/resume/Dev-Moddh-Resume.pdf"
+                  download
+                >
+                  Download PDF
+                </a>
+              )
+            }
+          </div>
+        </div>
+        <div class="cluster">
+          {
+            SOCIAL_LINKS.filter((l) => l.verified !== false).map((link) => (
+              <a
+                class="mono-badge"
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${link.label} (opens in new tab)`}
+              >
+                {link.label}: @{link.handle} &#8599;
+              </a>
+            ))
+          }
+        </div>
+      </header>
+
+      <section class="resume-sec stack-sm">
+        <h2 class="resume-h2 mono">Education</h2>
+        <div class="row-between">
+          <strong>{UNIVERSITY_EDUCATION.institution}</strong>
+          <span class="mono text-muted">{UNIVERSITY_EDUCATION.period}</span>
+        </div>
+        <div class="row-between text-muted">
+          <span>{UNIVERSITY_EDUCATION.degree}</span>
+          <span class="mono">{UNIVERSITY_EDUCATION.cgpa}</span>
+        </div>
+        <p class="text-muted resume-courses">
+          <strong>Coursework:</strong>
+          {UNIVERSITY_EDUCATION.courses.join(', ')}
+        </p>
+        {
+          SCHOOL_EDUCATION.map((s) => (
+            <div class="row-between text-muted">
+              <span>
+                {s.school} ({s.credential})
+              </span>
+              <span class="mono">
+                {s.year} &middot; {s.score}
+              </span>
+            </div>
+          ))
+        }
+      </section>
+
+      <section class="resume-sec stack-sm">
+        <h2 class="resume-h2 mono">Skills</h2>
+        <ul class="resume-skills">
+          {
+            SKILL_GROUPS.map((g) => (
+              <li>
+                <strong>{g.label}:</strong> {g.items.join(', ')}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="resume-sec stack-sm">
+        <h2 class="resume-h2 mono">Experience &amp; Milestones</h2>
+        {
+          TIMELINE.filter((t) => t.badge === 'Experience').map((item) => (
+            <div class="resume-entry">
+              <div class="row-between">
+                <strong>{item.title}</strong>
+                <span class="mono text-muted">{item.period}</span>
+              </div>
+              <ul class="resume-bullets">
+                {item.bullets
+                  .filter((b) => isDev || b.status === 'confirmed')
+                  .map((b) => (
+                    <li>{b.text}</li>
+                  ))}
+              </ul>
+            </div>
+          ))
+        }
+      </section>
+
+      <section class="resume-sec stack-sm">
+        <h2 class="resume-h2 mono">Projects</h2>
+        {
+          PROJECTS.map((proj) => (
+            <div class="resume-entry">
+              <div class="row-between">
+                <strong>{proj.title}</strong>
+                <span class="mono text-muted">{proj.period}</span>
+              </div>
+              <p class="mono text-muted resume-tech">{proj.tech.join(' · ')}</p>
+              <ul class="resume-bullets">
+                {proj.highlights
+                  .filter((h) => isDev || h.status === 'confirmed')
+                  .map((h) => (
+                    <li>{h.text}</li>
+                  ))}
+              </ul>
+            </div>
+          ))
+        }
+      </section>
+
+      <section class="resume-sec stack-sm">
+        <h2 class="resume-h2 mono">Achievements</h2>
+        {
+          COMPETITIONS_LIST.map((comp) => (
+            <div class="row-between">
+              <span>
+                <strong>{comp.title}</strong> —{' '}
+                {comp.details
+                  .filter((d) => isDev || d.status === 'confirmed')
+                  .map((d) => d.text)
+                  .join(' ')}
+              </span>
+              <span class="mono text-muted">{comp.year}</span>
+            </div>
+          ))
+        }
+      </section>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .resume-head {
+    padding-top: var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .resume-sec {
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .resume-h2 {
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+  }
+
+  .row-between {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .resume-courses,
+  .resume-skills,
+  .resume-bullets,
+  .resume-tech {
+    font-size: var(--text-xs);
+  }
+
+  .resume-skills {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .resume-entry {
+    display: grid;
+    gap: var(--space-1);
+    margin-bottom: var(--space-3);
+  }
+
+  .resume-bullets {
+    margin: 0;
+    padding-left: var(--space-5);
+    display: grid;
+    gap: 2px;
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 12mm 14mm;
+    }
+
+    :global(body) {
+      background: #ffffff !important;
+      color: #000000 !important;
+      font-size: 10pt;
+      line-height: 1.35;
+    }
+
+    :global(body::before),
+    :global(.site-header),
+    :global(.site-footer),
+    :global(.announcement-bar),
+    .no-print {
+      display: none !important;
+    }
+
+    .resume-doc {
+      padding-block: 0;
+    }
+
+    .resume-sec {
+      break-inside: avoid;
+      padding-bottom: 6pt;
+      margin-bottom: 6pt;
+    }
+  }
+</style>

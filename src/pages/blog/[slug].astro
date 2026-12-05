@@ -1,0 +1,210 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/data/site';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+  );
+
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: posts[index + 1] ?? null,
+      nextPost: posts[index - 1] ?? null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+
+const wordCount = (post.body ?? '').trim().split(/\s+/).filter(Boolean).length;
+const readingTimeMin = Math.max(1, Math.ceil(wordCount / 200));
+const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+
+const canonicalUrl = new URL(`/blog/${post.id}/`, Astro.site ?? SITE.url).toString();
+const blogPostingLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.date.toISOString(),
+  url: canonicalUrl,
+  author: {
+    '@type': 'Person',
+    name: SITE.name,
+    url: SITE.url,
+  },
+};
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  canonicalPath={`/blog/${post.id}/`}
+  ogType="article"
+>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(blogPostingLd)} />
+
+  <article class="section">
+    <div class="container article-wrap">
+      <header class="article-header stack-sm">
+        <a class="mono text-muted back-link" href="/blog">&larr; Back to blog</a>
+        {post.data.series && <span class="mono-badge">{post.data.series}</span>}
+        <h1>{post.data.title}</h1>
+        <div class="article-meta mono text-muted">
+          <time datetime={post.data.date.toISOString()}>
+            {post.data.date.toISOString().slice(0, 10)}
+          </time>
+          <span>&middot;</span>
+          <span>{readingTimeMin} min read</span>
+          {
+            post.data.tags.length > 0 && (
+              <div class="cluster">
+                {post.data.tags.map((tag) => (
+                  <span class="mono-badge">#{tag}</span>
+                ))}
+              </div>
+            )
+          }
+        </div>
+      </header>
+
+      {
+        toc.length > 0 && (
+          <nav class="toc surface-card stack-sm" aria-label="Table of contents">
+            <span class="mono toc-title">Contents</span>
+            <ul class="toc-list">
+              {toc.map((h) => (
+                <li class:list={[{ 'is-sub': h.depth === 3 }]}>
+                  <a class="inline-link" href={`#${h.slug}`}>
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+
+      <div class="prose stack-md">
+        <Content />
+      </div>
+
+      {
+        (prevPost || nextPost) && (
+          <nav class="post-pager" aria-label="Post navigation">
+            <div>
+              {prevPost && (
+                <a class="pager-link" href={`/blog/${prevPost.id}`}>
+                  <span class="mono text-muted">&larr; Previous</span>
+                  <span>{prevPost.data.title}</span>
+                </a>
+              )}
+            </div>
+            <div>
+              {nextPost && (
+                <a class="pager-link is-next" href={`/blog/${nextPost.id}`}>
+                  <span class="mono text-muted">Next &rarr;</span>
+                  <span>{nextPost.data.title}</span>
+                </a>
+              )}
+            </div>
+          </nav>
+        )
+      }
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-wrap {
+    max-width: calc(var(--measure) + var(--container-gutter) * 2);
+  }
+
+  .article-header {
+    padding-top: var(--space-4);
+    padding-bottom: var(--space-6);
+    margin-bottom: var(--space-6);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .back-link {
+    font-size: var(--text-xs);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--accent);
+    }
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-xs);
+  }
+
+  .toc {
+    margin-bottom: var(--space-8);
+    font-size: var(--text-sm);
+  }
+
+  .toc-title {
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+  }
+
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-1);
+
+    & .is-sub {
+      padding-left: var(--space-4);
+    }
+  }
+
+  .prose :global(h2) {
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-3);
+  }
+
+  .prose :global(blockquote) {
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--accent);
+    color: var(--text-secondary);
+  }
+
+  .post-pager {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-12);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border);
+  }
+
+  .pager-link {
+    display: grid;
+    gap: var(--space-1);
+    text-decoration: none;
+    font-size: var(--text-sm);
+
+    &.is-next {
+      text-align: right;
+    }
+
+    &:hover {
+      color: var(--accent);
+    }
+  }
+</style>

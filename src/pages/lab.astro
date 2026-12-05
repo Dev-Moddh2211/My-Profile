@@ -1,0 +1,57 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BayesWidget from '@/components/lab/BayesWidget.astro';
+import NimWidget from '@/components/lab/NimWidget.astro';
+---
+
+<BaseLayout
+  title="Lab"
+  description="Interactive probability, game-theory, and ML experiments by Dev Ashishkumar Moddh."
+>
+  <section class="section">
+    <div class="container stack-lg">
+      <header class="page-head stack-sm">
+        <span class="mono text-muted">Index / Lab</span>
+        <h1>Interactive Lab</h1>
+        <p class="text-muted">
+          Small, self-contained experiments in probability and combinatorial game theory.
+        </p>
+      </header>
+
+      <BayesWidget />
+      <NimWidget />
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const widgets = document.querySelectorAll<HTMLElement>('[data-lab-widget]');
+  const hydrate = (el: HTMLElement) => {
+    const kind = el.dataset.labWidget;
+    if (kind === 'bayes') {
+      void import('@/scripts/lab-bayes').then((m) => m.initBayesWidget(el));
+    } else if (kind === 'nim') {
+      void import('@/scripts/lab-nim').then((m) => m.initNimWidget(el));
+    }
+  };
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          hydrate(entry.target as HTMLElement);
+          io.unobserve(entry.target);
+        }
+      }
+    });
+    widgets.forEach((w) => io.observe(w));
+  } else {
+    widgets.forEach(hydrate);
+  }
+</script>
+
+<style>
+  .page-head {
+    padding-top: var(--space-6);
+  }
+</style>

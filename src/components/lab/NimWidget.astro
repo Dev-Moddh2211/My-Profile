@@ -1,0 +1,52 @@
+---
+import Disclosure from '@/components/ui/Disclosure.astro';
+---
+
+<article class="surface-card stack-md" data-lab-widget="nim">
+  <header class="stack-sm">
+    <span class="mono text-muted">02 / Combinatorial Game Theory</span>
+    <h2>Beat the Bot (Alice &amp; Bob)</h2>
+  </header>
+
+  <p class="mono text-muted" data-nim="status" aria-live="polite">
+    Your turn. Remove 1 or more stones from any single pile.
+  </p>
+
+  <div class="nim-piles" data-nim="piles"></div>
+
+  <div class="cluster">
+    <button type="button" class="btn mono" data-nim="hint">Hint (nim-sum)</button>
+    <button type="button" class="btn mono" data-nim="reset">Try again</button>
+  </div>
+
+  <Disclosure title="Why this works" meta="XOR & P/N positions">
+    <p>
+      In normal-play Nim, the player who takes the last stone wins. Every board state is
+      classified by the bitwise XOR of its pile sizes (the nim-sum). A position with
+      nim-sum 0 is a P-position (previous player wins with optimal play), while any
+      non-zero nim-sum is an N-position (next player can force a win). From an N-position,
+      there is always at least one move that makes the new nim-sum 0, handing a P-position
+      to the opponent.
+    </p>
+  </Disclosure>
+</article>
+
+<style>
+  .nim-piles {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  :global(.nim-pile) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg);
+    font-size: var(--text-sm);
+  }
+</style>

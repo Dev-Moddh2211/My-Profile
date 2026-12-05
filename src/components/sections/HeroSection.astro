@@ -1,0 +1,383 @@
+---
+import { Image } from 'astro:assets';
+import pixelatedPortrait from '@/assets/portrait/pixelated.webp';
+import cleanPortrait from '@/assets/portrait/clean.webp';
+import { SITE } from '@/data/site';
+import { HIGHLIGHTS } from '@/data/highlights';
+import { POLAROIDS } from '@/data/polaroids';
+
+const isDev = import.meta.env.DEV;
+const fanPolaroids = POLAROIDS.slice(0, 8);
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero-content">
+    <!-- Optional cycling greeting (fixed width, zero CLS, static SEO fallback) -->
+    <p class="hero-greeting mono text-muted" data-greeting-scramble>
+      Hello / <span lang="gu">નમસ્તે</span> / <span lang="hi">नमस्ते</span>
+    </p>
+
+    <!-- a) Pixel portrait sitting on the upper full-bleed hairline -->
+    <div class="portrait-row">
+      <div
+        class="portrait-box"
+        tabindex="0"
+        aria-label={`${SITE.name} portrait (hover or focus to reveal clean photo)`}
+      >
+        <Image
+          src={pixelatedPortrait}
+          alt={`${SITE.name} pixelated portrait`}
+          width={220}
+          height={220}
+          class="portrait-img portrait-pixel"
+          loading="eager"
+          decoding="sync"
+          fetchpriority="high"
+        />
+        <Image
+          src={cleanPortrait}
+          alt=""
+          width={220}
+          height={220}
+          class="portrait-img portrait-clean"
+          loading="eager"
+          decoding="async"
+          aria-hidden="true"
+        />
+      </div>
+    </div>
+
+    <!-- b) Name line bounded by full-bleed horizontal hairlines -->
+    <div class="name-band">
+      <h1 id="hero-title" class="hero-name">
+        <span class="name-primary">{SITE.name}</span>
+        <span class="name-role">
+          <span class="name-slash">/</span>
+          {SITE.role}
+          <span class="name-slash">/</span>
+          {SITE.subRole}
+        </span>
+      </h1>
+    </div>
+
+    <!-- c) Bio paragraph -->
+    <p class="hero-bio">
+      I&apos;m an Information Technology undergraduate at{' '}
+      <span
+        class="hover-target"
+        data-hover-card
+        data-hover-tag="INSTITUTION"
+        data-hover-title="IIIT Sonepat"
+        data-hover-metric="B.Tech IT · Class of 2027 · CGPA 8.74"
+      >
+        IIIT Sonepat
+      </span>
+      , interested in building software that combines strong engineering foundations with practical
+      applications of AI and machine learning. I enjoy solving challenging problems, exploring
+      new technologies, and turning ideas into useful, well-engineered products.
+    </p>
+
+    <!-- d) Two-column Highlights -->
+    {
+      HIGHLIGHTS.length > 0 ? (
+        <ul class="highlights-grid" aria-label="Highlights">
+          {HIGHLIGHTS.map((item) => (
+            <li class="highlight-item">
+              <span class="highlight-bullet" aria-hidden="true" />
+              <span class="highlight-text">
+                {item.text.includes('ICPC') ? (
+                  <span
+                    class="hover-target"
+                    data-hover-card
+                    data-hover-tag="COMPETITIVE PROGRAMMING"
+                    data-hover-title="ICPC Asia West"
+                    data-hover-metric="Amritapuri Regionalist 2025 · Kanpur Qualifier 2026"
+                  >
+                    {item.text}
+                  </span>
+                ) : (
+                  item.text
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        isDev && (
+          <div class="todo-slot mono">
+            TODO: Populate src/data/highlights.ts with verified highlights.
+          </div>
+        )
+      )
+    }
+  </div>
+
+  <!-- 5) Polaroid Fan along the bottom of the first viewport -->
+  <div class="polaroid-fan" aria-hidden="true">
+    <div class="polaroid-stage">
+      {
+        fanPolaroids.map((slot) => (
+          <figure
+            class:list={['polaroid', { 'is-mobile-hidden': !slot.mobileVisible }]}
+            style={`--px:${slot.xPercent}%;--py:${slot.yOffsetPx}px;--rot:${slot.rotateDeg}deg;--pz:${slot.zIndex};--pw:${slot.widthPx}px;`}
+          >
+            <div class="polaroid-frame">
+              <Image
+                src={slot.image}
+                alt={slot.alt}
+                width={360}
+                format="webp"
+                quality={80}
+                loading="lazy"
+                decoding="async"
+                fetchpriority="low"
+                class="polaroid-img"
+              />
+            </div>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: calc(100svh - var(--header-height) - var(--space-4));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: clamp(1.5rem, 4vh, 3rem);
+    overflow: hidden;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-greeting {
+    font-size: var(--text-xs);
+    min-height: 1.4em;
+    min-width: 24ch;
+    margin-bottom: var(--space-2);
+    font-family:
+      var(--font-mono), 'Noto Sans Gujarati', 'Noto Sans Devanagari', sans-serif;
+  }
+
+  .portrait-row {
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .portrait-box {
+    position: relative;
+    width: clamp(160px, 24vw, 220px);
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    outline: none;
+    cursor: default;
+  }
+
+  .portrait-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .portrait-pixel {
+    image-rendering: pixelated;
+    opacity: 1;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .portrait-clean {
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .portrait-box:hover .portrait-pixel,
+    .portrait-box:focus-visible .portrait-pixel {
+      opacity: 0;
+    }
+
+    .portrait-box:hover .portrait-clean,
+    .portrait-box:focus-visible .portrait-clean {
+      opacity: 1;
+    }
+  }
+
+  .name-band {
+    position: relative;
+    padding-block: var(--space-3);
+    margin-bottom: var(--space-6);
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100vw;
+      height: 1px;
+      background-color: var(--border);
+      pointer-events: none;
+    }
+
+    &::before {
+      top: 0;
+    }
+
+    &::after {
+      bottom: 0;
+    }
+  }
+
+  .hero-name {
+    font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25em;
+  }
+
+  .name-primary {
+    color: var(--text);
+  }
+
+  .name-role {
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .name-slash {
+    color: var(--text-tertiary);
+    margin-inline: 0.12em;
+  }
+
+  .hero-bio {
+    font-size: clamp(1rem, 0.96rem + 0.25vw, 1.125rem);
+    line-height: 1.6;
+    color: var(--text);
+    max-width: 100%;
+    margin-bottom: var(--space-8);
+  }
+
+  .hover-target {
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 0.22em;
+    cursor: default;
+  }
+
+  .highlights-grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3) var(--space-8);
+    margin-bottom: var(--space-10);
+  }
+
+  @media (min-width: 640px) {
+    .highlights-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .highlight-item {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+
+  .highlight-bullet {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-full);
+    background-color: var(--text);
+    transform: translateY(-1px);
+  }
+
+  .polaroid-fan {
+    position: relative;
+    width: 100%;
+    height: 142px;
+    margin-top: auto;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+  }
+
+  .polaroid-stage {
+    position: relative;
+    width: min(1160px, 100vw);
+    height: 100%;
+    margin-inline: auto;
+  }
+
+  .polaroid {
+    position: absolute;
+    left: var(--px);
+    bottom: -36px;
+    width: clamp(92px, 18vw, var(--pw));
+    margin: 0;
+    z-index: var(--pz);
+    pointer-events: auto;
+    transform: translateY(var(--py)) rotate(var(--rot));
+    transition: transform var(--duration-base) var(--ease-spring);
+  }
+
+  .polaroid.is-mobile-hidden {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .polaroid.is-mobile-hidden {
+      display: block;
+    }
+  }
+
+  .polaroid-frame {
+    background-color: #ffffff;
+    padding: 7px 7px 20px;
+    border-radius: 2px;
+    box-shadow:
+      0 4px 14px rgba(0, 0, 0, 0.14),
+      0 1px 3px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  :global([data-theme='dark']) .polaroid-frame {
+    background-color: #242424;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .polaroid-img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .polaroid:hover {
+      z-index: 20;
+      transform: translateY(calc(var(--py) - 12px)) rotate(0deg);
+    }
+  }
+</style>

@@ -1,0 +1,108 @@
+---
+import { HOME_SECTIONS } from '@/data/site';
+
+interface Props {
+  hasWriting?: boolean;
+}
+
+const { hasWriting = true } = Astro.props;
+const ticks = HOME_SECTIONS.filter((s) => hasWriting || s.id !== 'writing').slice(0, 16);
+---
+
+<nav class="tick-rail" data-tick-rail aria-label="Section progress">
+  <ul class="tick-list">
+    {
+      ticks.map((sec) => (
+        <li>
+          <a
+            href={`#${sec.id}`}
+            class="tick-link"
+            data-tick-target={sec.id}
+            aria-label={`Jump to ${sec.title}`}
+          >
+            <span class="tick-line" aria-hidden="true" />
+            <span class="tick-label mono">{sec.title}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script>
+  import { initTickRail } from '@/scripts/tick-rail';
+  initTickRail();
+</script>
+
+<style>
+  .tick-rail {
+    display: none;
+  }
+
+  @media (min-width: 1280px) {
+    .tick-rail {
+      position: fixed;
+      left: var(--space-4);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      display: block;
+    }
+
+    .tick-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 6px;
+    }
+
+    .tick-link {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      height: 14px;
+      text-decoration: none;
+    }
+
+    .tick-line {
+      display: block;
+      width: 14px;
+      height: 1.5px;
+      border-radius: 1px;
+      background-color: var(--border-strong);
+      transform-origin: left center;
+      transition:
+        transform var(--duration-fast) var(--ease-standard),
+        background-color var(--duration-fast) var(--ease-standard);
+    }
+
+    .tick-label {
+      font-size: 0.6875rem;
+      color: var(--text-secondary);
+      opacity: 0;
+      transform: translateX(-4px);
+      pointer-events: none;
+      white-space: nowrap;
+      transition:
+        opacity var(--duration-fast) var(--ease-standard),
+        transform var(--duration-fast) var(--ease-standard);
+    }
+
+    .tick-link:hover .tick-label,
+    .tick-link:focus-visible .tick-label {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .tick-link.is-active .tick-line {
+      background-color: var(--accent);
+      transform: scaleX(1.75);
+    }
+
+    .tick-link.is-active .tick-label {
+      color: var(--accent);
+    }
+  }
+</style>

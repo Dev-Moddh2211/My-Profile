@@ -1,0 +1,246 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import { PROJECT_CATEGORIES, PROJECTS } from '@/data/projects';
+
+function slugify(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}
+const isDev = import.meta.env.DEV;
+---
+
+<BaseLayout
+  title="Projects"
+  description="Selected software engineering, AI/ML, and full-stack projects by Dev Ashishkumar Moddh."
+>
+  <section class="section">
+    <div class="container stack-lg filter-scope">
+      <header class="page-head stack-sm">
+        <span class="mono text-muted">Index / Projects</span>
+        <h1>Projects</h1>
+        <p class="text-muted">
+          Software systems, AI/ML pipelines, and full-stack engineering builds.
+        </p>
+      </header>
+
+      <!-- CSS :has() + radio inputs tag filter (zero JS) -->
+      <fieldset class="filter-bar">
+        <legend class="sr-only">Filter projects by category</legend>
+        <input
+          type="radio"
+          name="proj-cat"
+          id="cat-all"
+          value="all"
+          class="sr-only filter-radio"
+          checked
+        />
+        <label for="cat-all" class="filter-chip mono">All ({PROJECTS.length})</label>
+
+        {
+          PROJECT_CATEGORIES.map((cat) => {
+            const slug = slugify(cat);
+            const count = PROJECTS.filter((p) => p.category === cat).length;
+            return (
+              <>
+                <input
+                  type="radio"
+                  name="proj-cat"
+                  id={`cat-${slug}`}
+                  value={slug}
+                  class="sr-only filter-radio"
+                />
+                <label for={`cat-${slug}`} class="filter-chip mono">
+                  {cat} ({count})
+                </label>
+              </>
+            );
+          })
+        }
+      </fieldset>
+
+      <SectionHeader eyebrow="01" title={`All Projects (${PROJECTS.length})`} />
+
+      <div class="projects-stack">
+        {
+          PROJECTS.map((project) => {
+            const catSlug = slugify(project.category);
+            return (
+              <article class="surface-card project-card" data-category={catSlug}>
+                <div class="project-top">
+                  <div class="cluster">
+                    <span class="mono text-muted project-year">{project.period}</span>
+                    {project.featured && (
+                      <span class="mono-badge mono-badge--accent">Featured</span>
+                    )}
+                    <span class="mono-badge">{project.category}</span>
+                  </div>
+                  <div class="project-links mono">
+                    {project.repoUrl && (
+                      <a
+                        class="inline-link"
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${project.title} repository (opens in new tab)`}
+                      >
+                        Repo &#8599;
+                      </a>
+                    )}
+                    {project.repoUrl && project.liveUrl && (
+                      <span aria-hidden="true">/</span>
+                    )}
+                    {project.liveUrl && (
+                      <a
+                        class="inline-link"
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${project.title} live demo (opens in new tab)`}
+                      >
+                        Live &#8599;
+                      </a>
+                    )}
+                    {!project.repoUrl && !project.liveUrl && (
+                      <span class="text-muted">Links pending</span>
+                    )}
+                  </div>
+                </div>
+
+                <h2 class="project-title">{project.title}</h2>
+                <p class="project-summary">{project.summary}</p>
+
+                <ul class="project-highlights">
+                  {project.highlights
+                    .filter((h) => isDev || h.status === 'confirmed')
+                    .map((item) => (
+                      <li>
+                        {item.text}
+                        {isDev && item.status === 'pending' && (
+                          <span class="mono-badge">pending</span>
+                        )}
+                      </li>
+                    ))}
+                </ul>
+
+                <ul class="cluster tech-list" aria-label="Technologies used">
+                  {project.tech.map((t) => (
+                    <li class="mono-badge">{t}</li>
+                  ))}
+                </ul>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-top: var(--space-6);
+  }
+
+  .filter-bar {
+    border: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .filter-chip {
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border);
+    background-color: var(--bg-subtle);
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+      color var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard);
+
+    &:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+  }
+
+  .filter-radio:checked + .filter-chip {
+    background-color: var(--bg-elevated);
+    color: var(--text);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .filter-radio:focus-visible + .filter-chip {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Pure CSS :has() category filtering */
+  .filter-scope:has(#cat-ai-rag:checked) .project-card:not([data-category='ai-rag']),
+  .filter-scope:has(#cat-systems:checked) .project-card:not([data-category='systems']),
+  .filter-scope:has(#cat-ml:checked) .project-card:not([data-category='ml']),
+  .filter-scope:has(#cat-full-stack:checked)
+    .project-card:not([data-category='full-stack']) {
+    display: none;
+  }
+
+  .projects-stack {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .project-card {
+    display: grid;
+    gap: var(--space-3);
+
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .project-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .project-year,
+  .project-links {
+    font-size: var(--text-xs);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .project-title {
+    font-size: var(--text-lg);
+  }
+
+  .project-summary {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .project-highlights {
+    margin: 0;
+    padding-left: var(--space-5);
+    display: grid;
+    gap: var(--space-1);
+    font-size: var(--text-sm);
+  }
+
+  .tech-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    padding-top: var(--space-2);
+  }
+</style>

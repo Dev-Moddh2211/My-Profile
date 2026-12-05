@@ -1,0 +1,589 @@
+---
+import { NAV_ITEMS, SITE, SOCIAL_LINKS } from '@/data/site';
+
+const currentPath = Astro.url.pathname;
+const isDev = import.meta.env.DEV;
+
+function isActive(href: string): boolean {
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+}
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <nav class="pill-nav" aria-label="Primary navigation">
+      <ul class="pill-list">
+        {
+          NAV_ITEMS.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <li>
+                <a
+                  href={item.href}
+                  class:list={['pill-item', { 'is-active': active }]}
+                  aria-current={active ? 'page' : undefined}
+                  data-sound="tick"
+                >
+                  <span>{item.label}</span>
+                  <kbd class="kbd pill-kbd" aria-hidden="true">
+                    {item.shortcut}
+                  </kbd>
+                </a>
+              </li>
+            );
+          })
+        }
+        <li class="pill-sep" aria-hidden="true"></li>
+        <li>
+          <button
+            type="button"
+            class="pill-item pill-trigger"
+            popovertarget="socials-popover"
+            aria-label="Open socials menu (shortcut s)"
+            data-sound="pop"
+          >
+            <span>Socials</span>
+            <kbd class="kbd pill-kbd" aria-hidden="true">s</kbd>
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Mobile compact pill -->
+    <div class="mobile-pill">
+      <a class="pill-item is-active" href="/">
+        {SITE.shortName}
+      </a>
+      <button
+        type="button"
+        class="pill-item pill-trigger"
+        data-mobile-menu-toggle
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+        <span>Menu</span>
+      </button>
+    </div>
+
+    <!-- Right utility pill -->
+    <div class="utility-pill">
+      <button
+        type="button"
+        class="utility-btn"
+        data-theme-toggle
+        aria-label="Switch to dark theme"
+        aria-pressed="false"
+        title="Toggle theme (t)"
+        data-sound="pop"
+      >
+        <svg
+          class="icon-sun"
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <path
+            d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+          ></path>
+        </svg>
+        <svg
+          class="icon-moon"
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="utility-btn"
+        popovertarget="settings-popover"
+        aria-label="Open settings (shortcut comma)"
+        title="Settings (,)"
+        data-sound="pop"
+      >
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+          ></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Native HTML Popover for Settings -->
+  <div id="settings-popover" popover="auto" class="native-popover settings-popover">
+    <div class="popover-head">
+      <p class="popover-title mono">Settings</p>
+      <kbd class="kbd">,</kbd>
+    </div>
+    <div class="settings-rows">
+      <label class="popover-row" for="pref-pet">
+        <span>Pet bug</span>
+        <input id="pref-pet" type="checkbox" data-setting="pet" />
+      </label>
+      <label class="popover-row" for="pref-sound">
+        <span>Sound effects</span>
+        <input id="pref-sound" type="checkbox" data-setting="sound" />
+      </label>
+      <label class="popover-row" for="pref-hover">
+        <span>Hover previews</span>
+        <input id="pref-hover" type="checkbox" data-setting="hoverPreviews" />
+      </label>
+      <label class="popover-row" for="pref-motion">
+        <span>Reduced effects</span>
+        <input id="pref-motion" type="checkbox" data-setting="reducedEffects" />
+      </label>
+    </div>
+    <div class="popover-divider"></div>
+    <button type="button" class="shortcut-open-btn mono" data-open-shortcuts>
+      <span>All shortcuts</span>
+      <kbd class="kbd">?</kbd>
+    </button>
+  </div>
+
+  <!-- Native HTML Popover for Socials -->
+  <div id="socials-popover" popover="auto" class="native-popover socials-popover">
+    <p class="popover-title mono">Socials &amp; Profiles</p>
+    <ul class="socials-list">
+      {
+        SOCIAL_LINKS.filter((l) => isDev || l.verified !== false).map((link) => (
+          <li>
+            <a
+              class="social-row"
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${link.label} (opens in new tab)`}
+            >
+              <span>{link.label}</span>
+              <span class="mono text-muted">
+                {isDev && link.verified === false ? 'pending · ' : ''}@{link.handle}{' '}
+                &#8599;
+              </span>
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a class="social-row" href={`mailto:${SITE.email}`}>
+          <span>Email</span>
+          <span class="mono text-muted">{SITE.email} &#8599;</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Native Shortcuts Dialog (?) -->
+  <dialog
+    id="shortcuts-dialog"
+    class="shortcuts-dialog"
+    aria-labelledby="shortcuts-title"
+  >
+    <div class="dialog-head">
+      <h2 id="shortcuts-title" class="mono popover-title">Keyboard Shortcuts</h2>
+      <button
+        type="button"
+        class="utility-btn"
+        data-close-shortcuts
+        aria-label="Close shortcuts dialog"
+      >
+        &times;
+      </button>
+    </div>
+    <ul class="shortcut-list">
+      <li><span>Home</span><kbd class="kbd">h</kbd></li>
+      <li><span>Projects</span><kbd class="kbd">p</kbd></li>
+      <li><span>Blog</span><kbd class="kbd">b</kbd></li>
+      <li><span>Lab</span><kbd class="kbd">l</kbd></li>
+      <li><span>Résumé</span><kbd class="kbd">r</kbd></li>
+      <li><span>Socials menu</span><kbd class="kbd">s</kbd></li>
+      <li><span>Toggle theme</span><kbd class="kbd">t</kbd></li>
+      <li><span>Settings</span><kbd class="kbd">,</kbd></li>
+      <li><span>Shortcuts help</span><kbd class="kbd">?</kbd></li>
+    </ul>
+  </dialog>
+
+  <!-- Mobile Navigation Drawer -->
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <div class="container">
+      <ul class="mobile-nav-list">
+        {
+          NAV_ITEMS.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <li>
+                <a
+                  href={item.href}
+                  class:list={['mobile-nav-link', { 'is-active': active }]}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  <span>{item.label}</span>
+                  <span class="mono text-muted" aria-hidden="true">
+                    {item.href}
+                  </span>
+                </a>
+              </li>
+            );
+          })
+        }
+        <li>
+          <button
+            type="button"
+            class="mobile-nav-link mobile-socials-btn"
+            popovertarget="socials-popover"
+          >
+            <span>Socials</span>
+            <span class="mono text-muted" aria-hidden="true">&rarr;</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: var(--space-3);
+    z-index: var(--z-header);
+    padding-block: var(--space-2);
+    pointer-events: none;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .pill-nav,
+  .mobile-pill,
+  .utility-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border);
+    background-color: var(--bg-subtle);
+    box-shadow: var(--shadow-sm);
+  }
+
+  @supports (backdrop-filter: blur(12px)) {
+    .pill-nav,
+    .mobile-pill,
+    .utility-pill {
+      background-color: var(--bg-translucent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+  }
+
+  .pill-nav {
+    display: none;
+  }
+
+  .pill-list {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .pill-sep {
+    width: 1px;
+    height: 1rem;
+    background-color: var(--border-strong);
+    margin-inline: var(--space-1);
+  }
+
+  .pill-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0.35rem 0.65rem;
+    border-radius: var(--radius-full);
+    border: 1px solid transparent;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      color var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+
+    &:hover {
+      color: var(--text);
+    }
+
+    &.is-active {
+      color: var(--text);
+      background-color: var(--bg-elevated);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+  }
+
+  .pill-kbd {
+    display: none;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    font-size: 0.65rem;
+  }
+
+  .utility-pill {
+    gap: 2px;
+  }
+
+  .utility-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: var(--radius-full);
+    color: var(--text-secondary);
+    transition:
+      color var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard);
+
+    &:hover {
+      color: var(--text);
+      background-color: var(--bg-elevated);
+    }
+  }
+
+  :global([data-theme='light']) .icon-sun,
+  :global(:root:not([data-theme='dark'])) .icon-sun {
+    display: none;
+  }
+
+  :global([data-theme='dark']) .icon-moon {
+    display: none;
+  }
+
+  .native-popover {
+    margin: auto;
+    padding: var(--space-4);
+    background-color: var(--bg-elevated);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+
+    &::backdrop {
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(2px);
+    }
+  }
+
+  .settings-popover {
+    width: min(17rem, calc(100vw - 2rem));
+  }
+
+  .socials-popover {
+    width: min(21rem, calc(100vw - 2rem));
+  }
+
+  .popover-head,
+  .dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-3);
+  }
+
+  .popover-title {
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+
+  .settings-rows {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .popover-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  .popover-divider {
+    height: 1px;
+    background-color: var(--border);
+    margin-block: var(--space-3);
+  }
+
+  .shortcut-open-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+
+    &:hover {
+      color: var(--accent);
+    }
+  }
+
+  .socials-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .social-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    font-size: var(--text-sm);
+
+    &:hover {
+      background-color: var(--bg-subtle);
+      color: var(--accent);
+    }
+  }
+
+  .shortcuts-dialog {
+    width: min(20rem, calc(100vw - 2rem));
+    padding: var(--space-5);
+    background-color: var(--bg-elevated);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+
+    &::backdrop {
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(2px);
+    }
+  }
+
+  .shortcut-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-2);
+
+    & li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--text-xs);
+      color: var(--text-secondary);
+    }
+  }
+
+  .mobile-nav {
+    pointer-events: auto;
+    margin-top: var(--space-2);
+    margin-inline: var(--container-gutter);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-elevated);
+    padding-block: var(--space-3);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .mobile-nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .mobile-nav-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    font-size: var(--text-sm);
+
+    &.is-active {
+      background-color: var(--bg-subtle);
+      font-weight: 500;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .pill-nav {
+      display: inline-flex;
+    }
+
+    .pill-kbd {
+      display: inline-flex;
+    }
+
+    .mobile-pill,
+    .mobile-nav {
+      display: none !important;
+    }
+  }
+</style>

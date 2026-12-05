@@ -1,0 +1,44 @@
+{
+  "name": "dev-moddh-portfolio",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "prebuild": "node scripts/pixelate.mjs && node scripts/fetch-stats.mjs && node scripts/generate-og.mjs",
+    "build": "astro build",
+    "postbuild": "node scripts/generate-csp.mjs",
+    "preview": "astro preview",
+    "astro": "astro",
+    "todo": "node scripts/check-todos.mjs",
+    "links": "node scripts/check-links.mjs",
+    "privacy": "node scripts/check-privacy.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "astro check && eslint . && prettier --check ."
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.14",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "astro": "^5.18.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@eslint/js": "^9.0.0",
+    "@fontsource/geist": "^5.3.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "eslint": "^9.0.0",
+    "eslint-plugin-astro": "^1.3.0",
+    "prettier": "^3.4.0",
+    "prettier-plugin-astro": "^0.14.1",
+    "satori": "^0.64.3",
+    "sharp": "^0.34.5",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.0.0"
+  }
+}

@@ -1,0 +1,25 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  actionLabel?: string;
+  actionHref?: string;
+  headingId?: string;
+}
+
+const { eyebrow, title, actionLabel, actionHref, headingId } = Astro.props;
+---
+
+<header class="section-header">
+  <div class="section-title-group">
+    <span class="section-eyebrow" aria-hidden="true">{eyebrow}</span>
+    <h2 id={headingId} class="section-heading">{title}</h2>
+  </div>
+  {
+    actionLabel && actionHref && (
+      <a class="section-action" href={actionHref}>
+        {actionLabel} &rarr;
+      </a>
+    )
+  }
+</header>

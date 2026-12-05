@@ -1,0 +1,8 @@
+# Copy to .privacy-patterns (gitignored) and add your personal private strings.
+# Lines starting with # are ignored.
+utm_
+chatgpt.com
+# Example placeholders (replace in .privacy-patterns with real values to guard):
+# 9999999999
+# YYYY-MM-DD-DOB
+# IELTS_CANDIDATE_ID

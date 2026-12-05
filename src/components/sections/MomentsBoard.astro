@@ -1,0 +1,201 @@
+---
+import { getImage } from 'astro:assets';
+import { POLAROIDS } from '@/data/polaroids';
+
+const optimized = await Promise.all(
+  POLAROIDS.map(async (item) => {
+    const webp = await getImage({
+      src: item.image,
+      width: 480,
+      format: 'webp',
+      quality: 72,
+    });
+    return {
+      ...item,
+      src: webp.src,
+      width: webp.attributes.width,
+      height: webp.attributes.height,
+    };
+  })
+);
+---
+
+<div
+  class="moments-board"
+  data-moments-board
+  tabindex="0"
+  role="region"
+  aria-label="Interactive moments photo board. Use arrow keys to pan and plus or minus to zoom."
+>
+  <p class="board-hint mono" data-board-hint>Drag &amp; zoom to explore</p>
+
+  <div class="moments-canvas" data-moments-canvas>
+    {
+      optimized.map((p) => (
+        <figure
+          class="board-card"
+          data-bx={p.boardX}
+          data-by={p.boardY}
+          style={`--bx:${p.boardX}px;--by:${p.boardY}px;--brot:${p.boardRotate}deg;`}
+        >
+          <div class="board-frame">
+            <img
+              data-src={p.src}
+              alt={p.alt}
+              width={p.width}
+              height={p.height}
+              loading="lazy"
+              decoding="async"
+              class="board-img"
+            />
+          </div>
+          <figcaption class="board-caption mono">{p.caption}</figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .moments-board {
+    position: relative;
+    height: 440px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-subtle);
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  .board-hint {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    z-index: 5;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius-full);
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border);
+    font-size: 0.6875rem;
+    color: var(--text-secondary);
+    pointer-events: none;
+    transition: opacity var(--duration-slow) var(--ease-standard);
+  }
+
+  .moments-canvas {
+    position: relative;
+    width: 1020px;
+    height: 680px;
+    transform-origin: 25% 25%;
+    will-change: transform;
+  }
+
+  .board-card {
+    position: absolute;
+    left: var(--bx);
+    top: var(--by);
+    width: 185px;
+    margin: 0;
+    padding: 8px 8px 10px;
+    background-color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 3px;
+    box-shadow: var(--shadow-md);
+    transform: rotate(var(--brot));
+    transition: transform var(--duration-base) var(--ease-spring);
+
+    &:hover {
+      z-index: 10;
+      transform: rotate(0deg) scale(1.03);
+    }
+  }
+
+  :global([data-theme='dark']) .board-card {
+    background-color: #1f1f1f;
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .board-frame {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background-color: var(--bg-subtle);
+  }
+
+  .board-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .board-caption {
+    margin-top: 6px;
+    font-size: 0.65rem;
+    line-height: 1.3;
+    color: var(--text-secondary);
+  }
+
+  /* Reduced-motion / No-JS horizontal scroll-snap fallback */
+  @media (prefers-reduced-motion: reduce) {
+    .moments-board {
+      height: auto;
+      overflow-x: auto;
+      touch-action: pan-x;
+      cursor: default;
+      padding: var(--space-4);
+    }
+
+    .board-hint {
+      display: none;
+    }
+
+    .moments-canvas {
+      width: auto;
+      height: auto;
+      display: flex;
+      gap: var(--space-4);
+      scroll-snap-type: x mandatory;
+      transform: none !important;
+    }
+
+    .board-card {
+      position: static;
+      flex: 0 0 220px;
+      scroll-snap-align: start;
+      transform: none;
+    }
+  }
+
+  :global([data-motion='reduced']) .moments-board {
+    height: auto;
+    overflow-x: auto;
+    touch-action: pan-x;
+    cursor: default;
+    padding: var(--space-4);
+  }
+
+  :global([data-motion='reduced']) .board-hint {
+    display: none;
+  }
+
+  :global([data-motion='reduced']) .moments-canvas {
+    width: auto;
+    height: auto;
+    display: flex;
+    gap: var(--space-4);
+    scroll-snap-type: x mandatory;
+    transform: none !important;
+  }
+
+  :global([data-motion='reduced']) .board-card {
+    position: static;
+    flex: 0 0 220px;
+    scroll-snap-align: start;
+    transform: none;
+  }
+</style>

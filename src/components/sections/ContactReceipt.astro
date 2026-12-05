@@ -1,0 +1,269 @@
+---
+import { SITE } from '@/data/site';
+
+const formKey = import.meta.env.PUBLIC_FORM_KEY as string | undefined;
+const isDev = import.meta.env.DEV;
+const firstName = SITE.name.split(' ')[0];
+const siteHost = SITE.domain;
+const redirectUrl = new URL('/contact/thanks', Astro.site ?? SITE.url).toString();
+---
+
+{
+  formKey ? (
+    <div class="receipt-wrap">
+      <div class="receipt-paper mono">
+        <form
+          method="post"
+          action="https://api.web3forms.com/submit"
+          class="receipt-form"
+          data-receipt-form
+          data-fallback-email={SITE.email}
+        >
+          <input type="hidden" name="access_key" value={formKey} />
+          <input type="hidden" name="redirect" value={redirectUrl} />
+          <input
+            type="checkbox"
+            name="botcheck"
+            class="sr-only"
+            tabindex="-1"
+            autocomplete="off"
+            aria-hidden="true"
+          />
+
+          <header class="receipt-head">
+            <p class="receipt-title">{SITE.name}</p>
+            <p class="receipt-sub">{siteHost}</p>
+          </header>
+
+          <hr class="receipt-dash" />
+
+          <div class="receipt-meta">
+            <div>
+              <span>Order#</span> <span data-receipt-order>DM-–––––––</span>
+            </div>
+            <div>
+              <span>Date:</span> <span data-receipt-date>––––-––-––</span>
+            </div>
+            <div>
+              <span>Clerk:</span> <span>{firstName}</span>
+            </div>
+          </div>
+
+          <hr class="receipt-dash" />
+
+          <div class="receipt-field">
+            <div class="field-head">
+              <label for="receipt-msg">1 &times; Message</label>
+              <span data-receipt-count>0/1000</span>
+            </div>
+            <textarea
+              id="receipt-msg"
+              name="message"
+              rows="4"
+              maxlength="1000"
+              required
+              placeholder="Write your note..."
+              data-receipt-msg
+            />
+          </div>
+
+          <div class="receipt-field">
+            <label for="receipt-reply">1 &times; Reply-to (optional)</label>
+            <input
+              id="receipt-reply"
+              name="replyto"
+              type="text"
+              maxlength="100"
+              placeholder="email or @handle"
+              data-receipt-reply
+            />
+          </div>
+
+          <hr class="receipt-dash" />
+
+          <div class="receipt-total">
+            <span>Total due:</span>
+            <span>one reply, eventually</span>
+          </div>
+
+          <button
+            type="submit"
+            class="receipt-submit"
+            data-receipt-submit
+            data-sound="pop"
+          >
+            [ Tear &amp; Send ]
+          </button>
+
+          <p class="receipt-status" data-receipt-status aria-live="polite" />
+        </form>
+      </div>
+    </div>
+  ) : (
+    isDev && (
+      <div class="todo-slot mono">
+        Warning: PUBLIC_FORM_KEY is not set. Contact receipt form is hidden in production.
+      </div>
+    )
+  )
+}
+
+<script>
+  const form = document.querySelector<HTMLElement>('[data-receipt-form]');
+  if (form) {
+    let loaded = false;
+    const load = () => {
+      if (loaded) return;
+      loaded = true;
+      void import('@/scripts/contact-receipt').then((m) => m.initContactReceipt());
+    };
+    form.addEventListener('focusin', load, { once: true });
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          load();
+          io.disconnect();
+        }
+      });
+      io.observe(form);
+    } else {
+      load();
+    }
+  }
+</script>
+
+<style>
+  .receipt-wrap {
+    width: 100%;
+    max-width: 340px;
+  }
+
+  .receipt-paper {
+    position: relative;
+    background-color: #ffffff;
+    color: #171717;
+    padding: 20px 18px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    border-inline: 1px solid rgba(23, 23, 23, 0.08);
+    transition: transform 320ms steps(6, end);
+
+    &.is-printed {
+      transform: translateY(-6px);
+    }
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background-size: 12px 8px;
+      background-repeat: repeat-x;
+    }
+
+    &::before {
+      top: -8px;
+      background-image:
+        linear-gradient(135deg, transparent 50%, #ffffff 50%),
+        linear-gradient(225deg, transparent 50%, #ffffff 50%);
+    }
+
+    &::after {
+      bottom: -8px;
+      background-image:
+        linear-gradient(315deg, transparent 50%, #ffffff 50%),
+        linear-gradient(45deg, transparent 50%, #ffffff 50%);
+    }
+  }
+
+  .receipt-head {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .receipt-title {
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .receipt-sub {
+    color: #555555;
+    font-size: 11px;
+    margin: 0;
+  }
+
+  .receipt-dash {
+    border: 0;
+    border-top: 1px dashed #999999;
+    margin: 10px 0;
+  }
+
+  .receipt-meta {
+    display: grid;
+    gap: 2px;
+    font-size: 11.5px;
+  }
+
+  .receipt-field {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+
+  .field-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+  }
+
+  .receipt-field textarea,
+  .receipt-field input {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #cccccc;
+    border-radius: 2px;
+    background-color: #fafaf8;
+    color: #171717;
+    font-size: 12px;
+    resize: vertical;
+  }
+
+  .receipt-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+
+  .receipt-submit {
+    width: 100%;
+    padding: 8px;
+    border: 1px dashed #171717;
+    background-color: #fafaf8;
+    color: #171717;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover {
+      background-color: #171717;
+      color: #ffffff;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+  }
+
+  .receipt-status {
+    margin-top: 8px;
+    min-height: 1.2em;
+    font-size: 11.5px;
+    text-align: center;
+  }
+</style>

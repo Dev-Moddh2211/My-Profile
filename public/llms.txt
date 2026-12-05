@@ -1,0 +1,17 @@
+# Dev Ashishkumar Moddh
+
+> Software Engineer | AI/ML Developer · B.Tech Information Technology undergraduate at IIIT Sonepat (Class of 2027).
+
+## Key Pages
+- /: Home — overview, timeline, featured projects, education, skills, competitions, moments, contact
+- /projects: Full project catalog with category filtering
+- /lab: Interactive Bayes' rule and optimal XOR Nim experiments
+- /resume: Printable one-column HTML résumé
+- /blog: Engineering writing (articles published here when available)
+
+## Confirmed Projects
+- Document Copilot: AI document research app over SEC filings using PostgreSQL FTS + pgvector hybrid retrieval, FastEmbed ONNX embeddings, and FastAPI/React SSE streaming.
+- Code Arena: Multi-language online coding judge (Python, C++, Java, JavaScript) with Docker-sandboxed execution and Monaco Editor.
+- EmotionChain: Sequence-aware speech emotion recognition on RAVDESS using 425-dim acoustic features, BiLSTM with attention, and SHAP explainability.
+- Modi Samaj Patan: Bilingual Gujarati-English community platform built with Next.js, React, TypeScript, Supabase, and PostgreSQL.
+- Mutual Fund Investment Intelligence Platform: ML equity research dashboard evaluating 355 Indian stocks across 22 sectors with 554 engineered features.

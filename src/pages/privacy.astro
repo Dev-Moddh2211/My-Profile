@@ -1,0 +1,47 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import { SITE } from '@/data/site';
+---
+
+<BaseLayout
+  title="Privacy"
+  description={`Privacy policy for ${SITE.name}'s static personal website.`}
+>
+  <section class="section">
+    <div class="container stack-lg">
+      <header class="page-head stack-sm">
+        <span class="mono text-muted">Policy / Privacy</span>
+        <h1>Privacy</h1>
+      </header>
+
+      <SectionHeader eyebrow="01" title="No Cookies or Analytics" />
+      <div class="surface-card stack-md">
+        <p>
+          This portfolio is a 100% static website. It sets no cookies, runs no analytics
+          scripts, and performs no behavioral tracking.
+        </p>
+        <p>
+          Theme, sound, pet, hover-preview, and reduced-effects preferences are stored
+          strictly in your browser&apos;s <code>localStorage</code> and never leave your device.
+        </p>
+        <p>
+          When the optional contact form is enabled and submitted, your message and
+          optional reply-to address are sent directly to{' '}
+          <strong>Web3Forms</strong> for email delivery; nothing else is collected or stored
+          by this site.
+        </p>
+        <p class="text-muted">
+          Questions? Reach out via the contact section on the{' '}
+          <a class="inline-link" href="/#contact">home page</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-top: var(--space-6);
+  }
+</style>

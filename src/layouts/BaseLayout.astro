@@ -1,0 +1,243 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import geistBodyFontUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import '@/styles/global.css';
+
+import AnnouncementBar from '@/components/layout/AnnouncementBar.astro';
+import Header from '@/components/navigation/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import { SITE, SOCIAL_LINKS } from '@/data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = SITE.introduction,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  ogImage = '/og/default.png',
+  noindex = false,
+} = Astro.props;
+
+const siteBase = (Astro.site ?? new URL(SITE.url)).toString().replace(/\/$/, '');
+const pageTitle = title ? `${title} — ${SITE.name}` : `${SITE.name} — ${SITE.role}`;
+const canonicalUrl = new URL(canonicalPath, siteBase).toString();
+const ogImageUrl = new URL(ogImage, siteBase).toString();
+
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE.name,
+  jobTitle: `${SITE.role} | ${SITE.subRole}`,
+  url: siteBase,
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: SITE.institution,
+  },
+  address: {
+    '@type': 'PostalAddress',
+    addressCountry: SITE.location,
+  },
+  sameAs: SOCIAL_LINKS.filter((link) => link.verified !== false).map((link) => link.href),
+};
+
+const webSiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  url: siteBase,
+};
+
+const isHome = Astro.url.pathname === '/';
+const profilePageJsonLd = isHome
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      mainEntity: personJsonLd,
+    }
+  : null;
+---
+
+<!doctype html>
+<html
+  lang="en"
+  data-theme="light"
+  data-build-stats="Astro 5 static · layered CSS · <10KB first-load JS"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="theme-color" content="#FAFAF8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101010" media="(prefers-color-scheme: dark)" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${SITE.name} RSS`}
+      href="/rss.xml"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={geistBodyFontUrl}
+      crossorigin="anonymous"
+    />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- JSON-LD -->
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(personJsonLd)}
+    />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(webSiteJsonLd)}
+    />
+    {
+      profilePageJsonLd && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(profilePageJsonLd)}
+        />
+      )
+    }
+
+    <!-- Prevent theme flash: default light, respect system preference if no saved override -->
+    <script is:inline>
+      (function () {
+        try {
+          const saved = localStorage.getItem('theme');
+          const prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme =
+            saved === 'dark' || saved === 'light'
+              ? saved
+              : prefersDark
+                ? 'dark'
+                : 'light';
+          document.documentElement.dataset.theme = theme;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', theme === 'dark' ? '#101010' : '#FAFAF8');
+          }
+          if (localStorage.getItem('motion') === 'reduced') {
+            document.documentElement.dataset.motion = 'reduced';
+          }
+          const url = new URL(window.location.href);
+          if (url.searchParams.has('s')) {
+            url.searchParams.delete('s');
+            window.history.replaceState({}, '', url.toString());
+          }
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <AnnouncementBar />
+    <Header />
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      import { applyTheme, getTheme, toggleTheme } from '@/scripts/preferences';
+      import { getSettings, updateSettings } from '@/scripts/settings';
+      import { initShortcuts } from '@/scripts/shortcuts';
+      import { bootEnhancements } from '@/scripts/enhance';
+
+      applyTheme(getTheme(), false);
+
+      document
+        .querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')
+        .forEach((btn) => {
+          btn.addEventListener('click', () => {
+            toggleTheme();
+          });
+        });
+
+      const currentSettings = getSettings();
+      document.querySelectorAll<HTMLInputElement>('[data-setting]').forEach((input) => {
+        const key = input.dataset.setting as keyof typeof currentSettings;
+        if (key in currentSettings) {
+          input.checked = Boolean(currentSettings[key]);
+        }
+        input.addEventListener('change', () => {
+          updateSettings({ [key]: input.checked });
+        });
+      });
+
+      const shortcutsDialog = document.getElementById(
+        'shortcuts-dialog'
+      ) as HTMLDialogElement | null;
+      document.querySelector('[data-open-shortcuts]')?.addEventListener('click', () => {
+        const pop = document.getElementById('settings-popover') as
+          (HTMLElement & { hidePopover?: () => void }) | null;
+        pop?.hidePopover?.();
+        shortcutsDialog?.showModal();
+      });
+      document.querySelector('[data-close-shortcuts]')?.addEventListener('click', () => {
+        shortcutsDialog?.close();
+      });
+
+      const mobileBtn = document.querySelector<HTMLButtonElement>(
+        '[data-mobile-menu-toggle]'
+      );
+      const mobileNav = document.getElementById('mobile-nav');
+      if (mobileBtn && mobileNav) {
+        mobileBtn.addEventListener('click', () => {
+          const nextOpen = mobileNav.hidden;
+          mobileNav.hidden = !nextOpen;
+          mobileBtn.setAttribute('aria-expanded', String(nextOpen));
+          mobileBtn.setAttribute(
+            'aria-label',
+            nextOpen ? 'Close navigation menu' : 'Open navigation menu'
+          );
+        });
+      }
+
+      initShortcuts(() => {
+        toggleTheme();
+      });
+
+      bootEnhancements();
+    </script>
+  </body>
+</html>
