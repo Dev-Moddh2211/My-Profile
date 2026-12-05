@@ -6,5 +6,249 @@
     "totalStars": 3,
     "followers": 0
   },
-  "codeforces": null
+  "codeforces": {
+    "handle": "Dev2211",
+    "rating": 1563,
+    "maxRating": 1598,
+    "rank": "specialist",
+    "maxRank": "specialist",
+    "contests": 47,
+    "history": [
+      {
+        "contest": "Codeforces Round 933 (Div. 3)",
+        "newRating": 447,
+        "time": 1710175800
+      },
+      {
+        "contest": "Educational Codeforces Round 163 (Rated for Div. 2)",
+        "newRating": 688,
+        "time": 1710520500
+      },
+      {
+        "contest": "Codeforces Round 934 (Div. 2)",
+        "newRating": 878,
+        "time": 1710608400
+      },
+      {
+        "contest": "Codeforces Round 935 (Div. 3)",
+        "newRating": 949,
+        "time": 1710843600
+      },
+      {
+        "contest": "Codeforces Round 936 (Div. 2)",
+        "newRating": 1039,
+        "time": 1711125300
+      },
+      {
+        "contest": "Codeforces Round 937 (Div. 4)",
+        "newRating": 1005,
+        "time": 1711645200
+      },
+      {
+        "contest": "CodeTON Round 8 (Div. 1 + Div. 2, Rated, Prizes!)",
+        "newRating": 950,
+        "time": 1711820100
+      },
+      {
+        "contest": "Codeforces Global Round 25",
+        "newRating": 974,
+        "time": 1712424900
+      },
+      {
+        "contest": "Codeforces Round 938 (Div. 3)",
+        "newRating": 999,
+        "time": 1712595000
+      },
+      {
+        "contest": "Educational Codeforces Round 164 (Rated for Div. 2)",
+        "newRating": 1006,
+        "time": 1712939700
+      },
+      {
+        "contest": "Codeforces Round 939 (Div. 2)",
+        "newRating": 1025,
+        "time": 1713026100
+      },
+      {
+        "contest": "Codeforces Round 941 (Div. 2)",
+        "newRating": 958,
+        "time": 1714235700
+      },
+      {
+        "contest": "Educational Codeforces Round 165 (Rated for Div. 2)",
+        "newRating": 937,
+        "time": 1714408500
+      },
+      {
+        "contest": "Codeforces Round 942 (Div. 2)",
+        "newRating": 970,
+        "time": 1714496700
+      },
+      {
+        "contest": "Educational Codeforces Round 166 (Rated for Div. 2)",
+        "newRating": 920,
+        "time": 1717086900
+      },
+      {
+        "contest": "Codeforces Round 964 (Div. 4)",
+        "newRating": 932,
+        "time": 1722963600
+      },
+      {
+        "contest": "Codeforces Round 965 (Div. 2)",
+        "newRating": 1056,
+        "time": 1723307700
+      },
+      {
+        "contest": "EPIC Institute of Technology Round August 2024 (Div. 1 + Div. 2)",
+        "newRating": 1088,
+        "time": 1723397700
+      },
+      {
+        "contest": "Educational Codeforces Round 169 (Rated for Div. 2)",
+        "newRating": 1131,
+        "time": 1723739700
+      },
+      {
+        "contest": "Codeforces Round 968 (Div. 2)",
+        "newRating": 1120,
+        "time": 1724603700
+      },
+      {
+        "contest": "Codeforces Round 978 (Div. 2)",
+        "newRating": 1086,
+        "time": 1728855300
+      },
+      {
+        "contest": "Educational Codeforces Round 170 (Rated for Div. 2)",
+        "newRating": 1106,
+        "time": 1728923700
+      },
+      {
+        "contest": "Codeforces Round 982 (Div. 2)",
+        "newRating": 1124,
+        "time": 1729960500
+      },
+      {
+        "contest": "Codeforces Round 1040 (Div. 2)",
+        "newRating": 1080,
+        "time": 1753983300
+      },
+      {
+        "contest": "Codeforces Round 1044 (Div. 2)",
+        "newRating": 1167,
+        "time": 1756053300
+      },
+      {
+        "contest": "Codeforces Round 1045 (Div. 2)",
+        "newRating": 1195,
+        "time": 1756226100
+      },
+      {
+        "contest": "Codeforces Round 1046 (Div. 2)",
+        "newRating": 1162,
+        "time": 1756402500
+      },
+      {
+        "contest": "Codeforces Round 1047 (Div. 3)",
+        "newRating": 1202,
+        "time": 1757263800
+      },
+      {
+        "contest": "Codeforces Round 1049 (Div. 2)",
+        "newRating": 1247,
+        "time": 1757435700
+      },
+      {
+        "contest": "Codeforces Round 1050 (Div. 4)",
+        "newRating": 1308,
+        "time": 1757782200
+      },
+      {
+        "contest": "Educational Codeforces Round 182 (Rated for Div. 2)",
+        "newRating": 1304,
+        "time": 1757954100
+      },
+      {
+        "contest": "Codeforces Round 1062 (Div. 4)",
+        "newRating": 1273,
+        "time": 1761670200
+      },
+      {
+        "contest": "Pinely Round 5 (Div. 1 + Div. 2)",
+        "newRating": 1301,
+        "time": 1761852900
+      },
+      {
+        "contest": "Codeforces Round 1073 (Div. 2)",
+        "newRating": 1295,
+        "time": 1768671300
+      },
+      {
+        "contest": "Codeforces Round 1074 (Div. 4)",
+        "newRating": 1294,
+        "time": 1768755000
+      },
+      {
+        "contest": "Codeforces Round 1075 (Div. 2)",
+        "newRating": 1254,
+        "time": 1769186100
+      },
+      {
+        "contest": "Codeforces Round 1076 (Div. 3)",
+        "newRating": 1245,
+        "time": 1769359800
+      },
+      {
+        "contest": "Codeforces Round 1099 (Div. 2)",
+        "newRating": 1362,
+        "time": 1779381300
+      },
+      {
+        "contest": "Educational Codeforces Round 191 (Rated for Div. 2)",
+        "newRating": 1471,
+        "time": 1781022900
+      },
+      {
+        "contest": "Codeforces Round 1103 (Div. 3)",
+        "newRating": 1475,
+        "time": 1781283900
+      },
+      {
+        "contest": "Order Capital Round 2 (Codeforces Round 1104, Div. 1 + Div. 2)",
+        "newRating": 1528,
+        "time": 1781804100
+      },
+      {
+        "contest": "Codeforces Round 1106 (Div. 2)",
+        "newRating": 1537,
+        "time": 1782664500
+      },
+      {
+        "contest": "Codeforces Round 1109 (Div. 3)",
+        "newRating": 1535,
+        "time": 1784047800
+      },
+      {
+        "contest": "Codeforces Round 1111 (Div. 2)",
+        "newRating": 1598,
+        "time": 1784392500
+      },
+      {
+        "contest": "Codeforces Round 1114 (Div. 3)",
+        "newRating": 1573,
+        "time": 1785862200
+      },
+      {
+        "contest": "Codeforces Round 1118 (Div. 2)",
+        "newRating": 1576,
+        "time": 1788021300
+      },
+      {
+        "contest": "Educational Codeforces Round 194 (Rated for Div. 2)",
+        "newRating": 1563,
+        "time": 1788885300
+      }
+    ]
+  }
 }

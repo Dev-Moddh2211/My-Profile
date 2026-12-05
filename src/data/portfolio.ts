@@ -33,13 +33,13 @@ export const COMPETITIONS: CompetitionProfile[] = [
     platform: 'Codeforces',
     handle: 'Dev2211',
     url: 'https://codeforces.com/profile/Dev2211',
-    note: 'TODO: Add verified rating / peak rank if desired.',
+    note: 'Specialist · Rating 1563 (max 1598) · 239 problems solved',
   },
   {
     platform: 'CodeChef',
     handle: 'each_hyena_31',
     url: 'https://www.codechef.com/users/each_hyena_31',
-    note: 'TODO: Add verified rating / star tier if desired.',
+    note: '3★ (Div 2) · Rating 1776 · 20 contests · 69 problems solved',
   },
 ];
 

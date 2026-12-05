@@ -6,8 +6,8 @@ export interface HighlightItem {
 
 export const HIGHLIGHTS: HighlightItem[] = [
   {
-    text: 'Codeforces Specialist 1591 · CodeChef 3★ 1751',
-    href: 'https://www.codechef.com/users/each_hyena_31',
+    text: 'Codeforces Specialist 1598 (max) · CodeChef 3★ 1776',
+    href: 'https://codeforces.com/profile/Dev2211',
     status: 'confirmed',
   },
   {

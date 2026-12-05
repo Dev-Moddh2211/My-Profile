@@ -224,6 +224,11 @@ async function main() {
       await page.waitForTimeout(150);
     }
 
+    // Capture #competitions section (Codeforces above/before CodeChef)
+    await page.locator('#competitions').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: path.join(OUT, 'competitions-1440.png') });
+
     // Wheel scroll check while over board
     const beforeWheel = await page.evaluate(() => window.scrollY);
     await page.mouse.move(720, 450);

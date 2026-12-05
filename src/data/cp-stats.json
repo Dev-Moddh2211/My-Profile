@@ -3,12 +3,12 @@
     "platform": "Codeforces",
     "handle": "Dev2211",
     "url": "https://codeforces.com/profile/Dev2211",
-    "verified": false,
-    "status": "pending",
+    "verified": true,
+    "status": "confirmed",
     "rank": "Specialist",
-    "rating": 1591,
-    "maxRating": null,
-    "solved": null
+    "rating": 1563,
+    "maxRating": 1598,
+    "solved": 239
   },
   {
     "platform": "CodeChef",
@@ -17,9 +17,9 @@
     "verified": true,
     "status": "confirmed",
     "rank": "3-Star",
-    "rating": 1751,
-    "maxRating": null,
-    "solved": null
+    "rating": 1776,
+    "maxRating": 1776,
+    "solved": 69
   },
   {
     "platform": "LeetCode",

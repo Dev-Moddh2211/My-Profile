@@ -2,8 +2,8 @@ import { subscribeSettings } from './settings';
 import { playSound } from './sound';
 
 const ITEMS = [
-  'Specialist · Codeforces 1591',
-  '3★ · CodeChef 1751',
+  'Specialist · Codeforces 1598',
+  '3★ · CodeChef 1776',
   'ICPC Amritapuri Regionalist',
   'CGPA 8.74 · IIIT Sonepat',
 ];

@@ -7,7 +7,7 @@ const pendingItems = [
   'Modi Samaj Patan exact end month (Feb vs Apr 2026) and traffic numbers — marked status: pending.',
   'ICPC rank wording (177th among 2,248 teams online vs regional) — marked status: pending.',
   'JEE Main Mathematics percentile (98.8) — marked status: pending.',
-  'Codeforces & LeetCode handles — marked verified: false / status: pending.',
+  'LeetCode handle — marked verified: false / status: pending.',
   'Project repository & live demo URLs — missing in src/data/projects.ts.',
 ];
 

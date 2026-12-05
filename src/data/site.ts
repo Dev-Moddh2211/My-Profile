@@ -64,6 +64,12 @@ export const SOCIAL_LINKS: SocialLink[] = [
     verified: true,
   },
   {
+    label: 'Codeforces',
+    href: 'https://codeforces.com/profile/Dev2211',
+    handle: 'Dev2211',
+    verified: true,
+  },
+  {
     label: 'CodeChef',
     href: 'https://www.codechef.com/users/each_hyena_31',
     handle: 'each_hyena_31',
@@ -72,12 +78,6 @@ export const SOCIAL_LINKS: SocialLink[] = [
   {
     label: 'LeetCode',
     href: 'https://leetcode.com/u/Dev2211/',
-    handle: 'Dev2211',
-    verified: false,
-  },
-  {
-    label: 'Codeforces',
-    href: 'https://codeforces.com/profile/Dev2211',
     handle: 'Dev2211',
     verified: false,
   },
