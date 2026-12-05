@@ -5,6 +5,7 @@ import geistBodyFontUrl from '@fontsource-variable/geist/files/geist-latin-wght-
 import '@/styles/global.css';
 
 import AnnouncementBar from '@/components/layout/AnnouncementBar.astro';
+import PeelCorner from '@/components/layout/PeelCorner.astro';
 import Header from '@/components/navigation/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
 import { SITE, SOCIAL_LINKS } from '@/data/site';
@@ -171,6 +172,7 @@ const profilePageJsonLd = isHome
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <AnnouncementBar />
+    <PeelCorner />
     <Header />
     <main id="main-content" tabindex="-1">
       <slot />
@@ -190,7 +192,7 @@ const profilePageJsonLd = isHome
         .querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')
         .forEach((btn) => {
           btn.addEventListener('click', () => {
-            toggleTheme();
+            toggleTheme(btn);
           });
         });
 
@@ -235,7 +237,8 @@ const profilePageJsonLd = isHome
       }
 
       initShortcuts(() => {
-        toggleTheme();
+        const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+        toggleTheme(themeBtn);
       });
 
       initScrollReveal();

@@ -13,10 +13,14 @@ export default [
     files: ['scripts/**/*.mjs', 'astro.config.mjs'],
     languageOptions: {
       globals: {
+        Buffer: 'readonly',
         console: 'readonly',
         process: 'readonly',
         fetch: 'readonly',
         AbortSignal: 'readonly',
+        document: 'readonly',
+        window: 'readonly',
+        getComputedStyle: 'readonly',
       },
     },
   },

@@ -2,6 +2,7 @@ export interface SiteSettings {
   pet: boolean;
   sound: boolean;
   hoverPreviews: boolean;
+  dock: boolean;
   reducedEffects: boolean;
 }
 
@@ -23,6 +24,7 @@ function loadSettings(): SiteSettings {
     pet: true,
     sound: false,
     hoverPreviews: true,
+    dock: true,
     reducedEffects: osPrefersReduced(),
   };
   try {
@@ -36,6 +38,7 @@ function loadSettings(): SiteSettings {
         typeof parsed.hoverPreviews === 'boolean'
           ? parsed.hoverPreviews
           : defaults.hoverPreviews,
+      dock: typeof parsed.dock === 'boolean' ? parsed.dock : defaults.dock,
       reducedEffects:
         typeof parsed.reducedEffects === 'boolean'
           ? parsed.reducedEffects

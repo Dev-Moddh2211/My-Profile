@@ -14,6 +14,7 @@ function isActive(href: string): boolean {
   <div class="container header-inner">
     <nav class="pill-nav" aria-label="Primary navigation">
       <ul class="pill-list">
+        <li class="nav-sliding-chip" aria-hidden="true"></li>
         {
           NAV_ITEMS.map((item) => {
             const active = isActive(item.href);
@@ -23,7 +24,6 @@ function isActive(href: string): boolean {
                   href={item.href}
                   class:list={['pill-item', { 'is-active': active }]}
                   aria-current={active ? 'page' : undefined}
-                  data-sound="tick"
                 >
                   <span>{item.label}</span>
                   <kbd class="kbd pill-kbd" aria-hidden="true">
@@ -64,8 +64,8 @@ function isActive(href: string): boolean {
         aria-controls="mobile-nav"
       >
         <svg
-          width="16"
-          height="16"
+          width="15"
+          height="15"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -92,8 +92,8 @@ function isActive(href: string): boolean {
       >
         <svg
           class="icon-sun"
-          width="15"
-          height="15"
+          width="14"
+          height="14"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -109,8 +109,8 @@ function isActive(href: string): boolean {
         </svg>
         <svg
           class="icon-moon"
-          width="15"
-          height="15"
+          width="14"
+          height="14"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -132,8 +132,8 @@ function isActive(href: string): boolean {
         data-sound="pop"
       >
         <svg
-          width="15"
-          height="15"
+          width="14"
+          height="14"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -151,7 +151,7 @@ function isActive(href: string): boolean {
     </div>
   </div>
 
-  <!-- Native HTML Popover for Settings -->
+  <!-- Settings Popover -->
   <div id="settings-popover" popover="auto" class="native-popover settings-popover">
     <div class="popover-head">
       <p class="popover-title mono">Settings</p>
@@ -170,6 +170,10 @@ function isActive(href: string): boolean {
         <span>Hover previews</span>
         <input id="pref-hover" type="checkbox" data-setting="hoverPreviews" />
       </label>
+      <label class="popover-row" for="pref-dock">
+        <span>Bottom dock</span>
+        <input id="pref-dock" type="checkbox" data-setting="dock" />
+      </label>
       <label class="popover-row" for="pref-motion">
         <span>Reduced effects</span>
         <input id="pref-motion" type="checkbox" data-setting="reducedEffects" />
@@ -182,7 +186,7 @@ function isActive(href: string): boolean {
     </button>
   </div>
 
-  <!-- Native HTML Popover for Socials -->
+  <!-- Socials Popover -->
   <div id="socials-popover" popover="auto" class="native-popover socials-popover">
     <p class="popover-title mono">Socials &amp; Profiles</p>
     <ul class="socials-list">
@@ -214,7 +218,7 @@ function isActive(href: string): boolean {
     </ul>
   </div>
 
-  <!-- Native Shortcuts Dialog (?) -->
+  <!-- Shortcuts Dialog (?) -->
   <dialog
     id="shortcuts-dialog"
     class="shortcuts-dialog"
@@ -304,6 +308,7 @@ function isActive(href: string): boolean {
     pointer-events: auto;
     display: inline-flex;
     align-items: center;
+    height: var(--header-height);
     padding: 3px;
     border-radius: var(--radius-full);
     border: 1px solid var(--border);
@@ -323,60 +328,69 @@ function isActive(href: string): boolean {
 
   .pill-nav {
     display: none;
+    margin-inline: auto;
   }
 
   .pill-list {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 2px;
     list-style: none;
     padding: 0;
     margin: 0;
+    height: 100%;
+  }
+
+  .nav-sliding-chip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    border-radius: var(--radius-full);
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      transform 240ms var(--ease-spring),
+      width 240ms var(--ease-spring),
+      opacity 120ms ease;
   }
 
   .pill-sep {
     width: 1px;
-    height: 1rem;
+    height: 14px;
     background-color: var(--border-strong);
     margin-inline: var(--space-1);
   }
 
   .pill-item {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    padding: 0.35rem 0.65rem;
+    gap: 6px;
+    height: 100%;
+    padding: 0 10px;
     border-radius: var(--radius-full);
-    border: 1px solid transparent;
-    font-size: var(--text-sm);
+    font-size: 13px;
     font-weight: 500;
     color: var(--text-secondary);
     text-decoration: none;
-    line-height: 1.2;
+    line-height: 1;
     white-space: nowrap;
-    transition:
-      color var(--duration-fast) var(--ease-standard),
-      background-color var(--duration-fast) var(--ease-standard),
-      border-color var(--duration-fast) var(--ease-standard),
-      box-shadow var(--duration-fast) var(--ease-standard);
+    transition: color var(--duration-fast) var(--ease-standard);
 
-    &:hover {
-      color: var(--text);
-    }
-
+    &:hover,
     &.is-active {
       color: var(--text);
-      background-color: var(--bg-elevated);
-      border-color: var(--border);
-      box-shadow: var(--shadow-sm);
     }
   }
 
   .pill-kbd {
     display: none;
-    min-width: 1.15rem;
-    height: 1.15rem;
-    font-size: 0.65rem;
   }
 
   .utility-pill {
@@ -387,8 +401,8 @@ function isActive(href: string): boolean {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.85rem;
-    height: 1.85rem;
+    width: 28px;
+    height: 28px;
     border-radius: var(--radius-full);
     color: var(--text-secondary);
     transition:
@@ -442,7 +456,7 @@ function isActive(href: string): boolean {
   }
 
   .popover-title {
-    font-size: var(--text-xs);
+    font-size: var(--text-mono);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--text-secondary);
@@ -474,7 +488,7 @@ function isActive(href: string): boolean {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: var(--text-xs);
+    font-size: var(--text-mono);
     color: var(--text-secondary);
 
     &:hover {

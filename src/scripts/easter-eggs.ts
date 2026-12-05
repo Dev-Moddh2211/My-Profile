@@ -31,80 +31,57 @@ export function initEasterEggs(): void {
     }
   });
 
-  // 2. Top-left peel-back corner (desktop, pointer: fine)
-  if (!window.matchMedia('(hover: none)').matches && window.innerWidth >= 768) {
-    const peel = document.createElement('button');
-    peel.type = 'button';
-    peel.setAttribute('aria-label', 'Reveal build stats');
-    Object.assign(peel.style, {
-      position: 'fixed',
-      top: '0',
-      left: '0',
-      width: '28px',
-      height: '28px',
-      zIndex: '75',
-      background:
-        'linear-gradient(135deg, var(--bg-subtle) 50%, var(--border-strong) 50%)',
-      clipPath: 'polygon(0 0, 100% 0, 0 100%)',
-      cursor: 'grab',
-      opacity: '0.65',
-      transition: 'transform 180ms ease, opacity 180ms ease',
-    });
+  // 2. Peel-back top-left corner wired to PeelCorner.astro
+  const peelBtn = document.querySelector<HTMLButtonElement>('[data-peel-btn]');
+  const peelPanel = document.querySelector<HTMLElement>('[data-peel-panel]');
+  const peelClose = document.querySelector<HTMLButtonElement>('[data-peel-close]');
+  const peelStats = document.querySelector<HTMLElement>('[data-peel-stats]');
 
-    const panel = document.createElement('div');
-    panel.hidden = true;
-    panel.className = 'mono';
-    Object.assign(panel.style, {
-      position: 'fixed',
-      top: '12px',
-      left: '12px',
-      zIndex: '76',
-      padding: '12px 14px',
-      borderRadius: '8px',
-      border: '1px solid var(--border-strong)',
-      backgroundColor: 'var(--bg-elevated)',
-      color: 'var(--text)',
-      fontSize: '11px',
-      boxShadow: 'var(--shadow-lg)',
-      maxWidth: '240px',
-    });
-    const stats = document.documentElement.dataset.buildStats ?? 'static build';
-    panel.innerHTML = `<div style="color:var(--accent);margin-bottom:4px;">// you found it</div><div>${stats}</div><button type="button" class="mono" style="margin-top:8px;text-decoration:underline;font-size:11px;">close</button>`;
-    panel.querySelector('button')?.addEventListener('click', () => {
-      panel.hidden = true;
+  if (peelStats && document.documentElement.dataset.buildStats) {
+    peelStats.textContent = document.documentElement.dataset.buildStats;
+  }
+
+  if (peelBtn && peelPanel) {
+    const setOpen = (open: boolean) => {
+      peelPanel.hidden = !open;
+      peelBtn.setAttribute('aria-expanded', String(open));
+    };
+
+    peelBtn.addEventListener('click', () => setOpen(peelPanel.hidden));
+    peelClose?.addEventListener('click', () => {
+      setOpen(false);
+      peelBtn.focus();
     });
 
     let startY = 0;
     let dragging = false;
-    peel.addEventListener('pointerdown', (e) => {
+    peelBtn.addEventListener('pointerdown', (e) => {
       dragging = true;
       startY = e.clientY;
-      peel.setPointerCapture(e.pointerId);
+      peelBtn.setPointerCapture(e.pointerId);
     });
-    peel.addEventListener('pointermove', (e) => {
+    peelBtn.addEventListener('pointermove', (e) => {
       if (!dragging) return;
-      const dy = Math.max(0, Math.min(40, e.clientY - startY));
-      peel.style.transform = `translate3d(0,${dy}px,0)`;
-      if (dy > 24) {
-        panel.hidden = false;
-      }
+      const dy = Math.max(0, Math.min(44, e.clientY - startY));
+      peelBtn.style.transform = `translate3d(0,${dy}px,0)`;
+      if (dy > 22) setOpen(true);
     });
-    peel.addEventListener('pointerup', () => {
+    peelBtn.addEventListener('pointerup', () => {
       dragging = false;
-      peel.style.transform = 'translate3d(0,0,0)';
+      peelBtn.style.transform = 'translate3d(0,0,0)';
     });
-    peel.addEventListener('click', () => {
-      panel.hidden = !panel.hidden;
-    });
-
-    document.body.appendChild(peel);
-    document.body.appendChild(panel);
   }
 
   // 3. Optional hero greeting cycle (static final text in HTML for SEO)
   const greeting = document.querySelector<HTMLElement>('[data-greeting-scramble]');
   if (greeting && !getSettings().reducedEffects) {
-    const phrases = ['Hello', 'નમસ્તે', 'नमस्ते', 'Hello / નમસ્તે / नमस्ते'];
+    const initialHtml = greeting.innerHTML;
+    const phrases = [
+      'Hello',
+      '<span lang="gu">નમસ્તે</span>',
+      '<span lang="hi">नमस्ते</span>',
+      initialHtml,
+    ];
     let step = 0;
     const timer = window.setInterval(() => {
       step++;
@@ -112,7 +89,7 @@ export function initEasterEggs(): void {
         window.clearInterval(timer);
         return;
       }
-      greeting.textContent = phrases[step];
+      greeting.innerHTML = phrases[step];
     }, 650);
   }
 }

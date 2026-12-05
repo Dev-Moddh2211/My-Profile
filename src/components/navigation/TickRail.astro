@@ -6,24 +6,31 @@ interface Props {
 }
 
 const { hasWriting = true } = Astro.props;
-const ticks = HOME_SECTIONS.filter((s) => hasWriting || s.id !== 'writing').slice(0, 16);
+const ticks = HOME_SECTIONS.filter((s) => hasWriting || s.id !== 'writing');
 ---
 
 <nav class="tick-rail" data-tick-rail aria-label="Section progress">
   <ul class="tick-list">
     {
-      ticks.map((sec) => (
-        <li>
-          <a
-            href={`#${sec.id}`}
-            class="tick-link"
-            data-tick-target={sec.id}
-            aria-label={`Jump to ${sec.title}`}
-          >
-            <span class="tick-line" aria-hidden="true" />
-            <span class="tick-label mono">{sec.title}</span>
-          </a>
-        </li>
+      ticks.map((sec, idx) => (
+        <>
+          <li>
+            <a
+              href={`#${sec.id}`}
+              class="tick-link"
+              data-tick-target={sec.id}
+              aria-label={`Jump to ${sec.title}`}
+            >
+              <span class="tick-line" aria-hidden="true" />
+              <span class="tick-label mono">{sec.title}</span>
+            </a>
+          </li>
+          {idx < ticks.length - 1 && (
+            <li class="sub-tick" aria-hidden="true">
+              <span class="sub-tick-line" />
+            </li>
+          )}
+        </>
       ))
     }
   </ul>
@@ -39,7 +46,7 @@ const ticks = HOME_SECTIONS.filter((s) => hasWriting || s.id !== 'writing').slic
     display: none;
   }
 
-  @media (min-width: 1280px) {
+  @media (min-width: 1120px) {
     .tick-rail {
       position: fixed;
       left: var(--space-4);
@@ -54,7 +61,7 @@ const ticks = HOME_SECTIONS.filter((s) => hasWriting || s.id !== 'writing').slic
       padding: 0;
       margin: 0;
       display: grid;
-      gap: 6px;
+      gap: 4px;
     }
 
     .tick-link {
@@ -62,7 +69,7 @@ const ticks = HOME_SECTIONS.filter((s) => hasWriting || s.id !== 'writing').slic
       display: flex;
       align-items: center;
       gap: var(--space-2);
-      height: 14px;
+      height: 12px;
       text-decoration: none;
     }
 
@@ -78,8 +85,21 @@ const ticks = HOME_SECTIONS.filter((s) => hasWriting || s.id !== 'writing').slic
         background-color var(--duration-fast) var(--ease-standard);
     }
 
+    .sub-tick {
+      height: 6px;
+      display: flex;
+      align-items: center;
+    }
+
+    .sub-tick-line {
+      display: block;
+      width: 7px;
+      height: 1px;
+      background-color: var(--border);
+    }
+
     .tick-label {
-      font-size: 0.6875rem;
+      font-size: 11px;
       color: var(--text-secondary);
       opacity: 0;
       transform: translateX(-4px);

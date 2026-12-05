@@ -1,139 +1,235 @@
 ---
+import '@fontsource/caveat/500.css';
 import { getImage } from 'astro:assets';
+import corkTile from '@/assets/cork/cork-tile.webp';
 import { POLAROIDS } from '@/data/polaroids';
 
 const optimized = await Promise.all(
   POLAROIDS.map(async (item, idx) => {
-    const webp = await getImage({
+    const thumb = await getImage({
       src: item.image,
       width: 480,
       format: 'webp',
       quality: 74,
     });
-    const pinColors = ['#dc2626', '#2563eb', '#d97706'];
+    const full = await getImage({
+      src: item.image,
+      width: 960,
+      format: 'webp',
+      quality: 84,
+    });
+    const inks = ['#1e3a8a', '#991b1b', '#5c3a1a', '#171717'];
+    const tapes = ['teal', 'pink', 'tan'];
+    const rot = ((idx % 5) - 2) * 2.2; // -4.4deg to +4.4deg deterministic
     return {
       ...item,
-      src: webp.src,
-      width: webp.attributes.width,
-      height: webp.attributes.height,
-      pinColor: pinColors[idx % pinColors.length],
+      thumbSrc: thumb.src,
+      fullSrc: full.src,
+      width: thumb.attributes.width,
+      height: thumb.attributes.height,
+      ink: inks[idx % inks.length],
+      tape: tapes[idx % tapes.length],
+      rot,
     };
   })
 );
 ---
 
-<div class="corkboard-frame">
-  <div
-    class="moments-board"
-    data-moments-board
-    tabindex="0"
-    role="region"
-    aria-label="Interactive corkboard photo gallery. Drag to pan, scroll or use plus and minus to zoom, click a photo to enlarge."
-  >
-    <div class="board-hud">
-      <p class="board-hint mono" data-board-hint>Drag &amp; zoom to explore</p>
-      <div class="board-controls">
-        <button
-          type="button"
-          class="hud-btn mono"
-          data-board-zoom="out"
-          aria-label="Zoom out"
-        >
-          &minus;
-        </button>
-        <button
-          type="button"
-          class="hud-btn mono"
-          data-board-zoom="in"
-          aria-label="Zoom in"
-        >
-          +
-        </button>
-        <button
-          type="button"
-          class="hud-btn mono"
-          data-board-reset
-          aria-label="Reset corkboard view"
-        >
-          Reset
-        </button>
-      </div>
-    </div>
+<div class="breakout-blur" data-breakout-blur aria-hidden="true"></div>
 
-    <div class="moments-canvas" data-moments-canvas>
-      {
-        optimized.map((p) => (
-          <figure
-            class="board-card"
-            data-bx={p.boardX}
-            data-by={p.boardY}
-            data-caption={p.caption}
-            data-full-src={p.src}
-            style={`--bx:${p.boardX}px;--by:${p.boardY}px;--brot:${p.boardRotate}deg;--pin:${p.pinColor};`}
+<div class="cork-slot" data-cork-slot>
+  <div class="corkboard-frame" data-cork-frame>
+    <div
+      class="moments-board"
+      data-moments-board
+      tabindex="0"
+      role="region"
+      aria-label="Interactive corkboard photo gallery. Drag to pan, Ctrl or Cmd plus scroll to zoom, click a photo to enlarge."
+    >
+      <div class="board-hud">
+        <p class="board-hint" data-board-hint>Drag &amp; zoom to explore</p>
+        <div class="board-controls">
+          <button
+            type="button"
+            class="hud-btn mono"
+            data-board-zoom="out"
+            aria-label="Zoom out"
           >
-            <span class="pushpin" aria-hidden="true" />
-            <div class="board-frame">
-              <img
-                data-src={p.src}
-                alt={p.alt}
-                width={p.width}
-                height={p.height}
-                loading="lazy"
-                decoding="async"
-                class="board-img"
-              />
-            </div>
-            <figcaption class="board-caption mono">{p.caption}</figcaption>
-          </figure>
-        ))
-      }
+            &minus;
+          </button>
+          <button
+            type="button"
+            class="hud-btn mono"
+            data-board-zoom="in"
+            aria-label="Zoom in"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            class="hud-btn mono"
+            data-board-reset
+            aria-label="Reset corkboard view"
+          >
+            Reset
+          </button>
+          <button
+            type="button"
+            class="hud-btn mono"
+            data-board-fullscreen
+            aria-label="Toggle fullscreen corkboard"
+          >
+            Full
+          </button>
+        </div>
+      </div>
+
+      <div
+        class="moments-canvas"
+        data-moments-canvas
+        style={`background-image:url(${corkTile.src});`}
+      >
+        {
+          optimized.map((p, idx) => (
+            <button
+              type="button"
+              class="board-card"
+              data-idx={idx}
+              data-bx={p.boardX}
+              data-by={p.boardY}
+              data-caption={p.caption}
+              data-full-src={p.fullSrc}
+              style={`--bx:${p.boardX}px;--by:${p.boardY}px;--brot:${p.rot}deg;--ink:${p.ink};`}
+            >
+              <span class:list={['washi-tape', `tape-${p.tape}`]} aria-hidden="true" />
+              <div class="board-frame">
+                <img
+                  src={p.thumbSrc}
+                  alt={p.alt}
+                  width={p.width}
+                  height={p.height}
+                  loading="lazy"
+                  decoding="async"
+                  class="board-img"
+                />
+              </div>
+              <span class="board-caption">{p.caption}</span>
+            </button>
+          ))
+        }
+      </div>
     </div>
   </div>
 </div>
 
-<dialog class="cork-lightbox" data-board-lightbox aria-label="Photo preview">
+<dialog class="cork-lightbox" data-board-lightbox aria-label="Photo lightbox">
   <div class="lightbox-inner">
-    <button
-      type="button"
-      class="lightbox-close mono"
-      data-lightbox-close
-      aria-label="Close photo preview"
-    >
-      &times; Close
-    </button>
+    <div class="lightbox-bar">
+      <div class="cluster">
+        <button
+          type="button"
+          class="lightbox-btn mono"
+          data-lightbox-prev
+          aria-label="Previous photo"
+        >
+          &larr; Prev
+        </button>
+        <button
+          type="button"
+          class="lightbox-btn mono"
+          data-lightbox-next
+          aria-label="Next photo"
+        >
+          Next &rarr;
+        </button>
+      </div>
+      <button
+        type="button"
+        class="lightbox-btn mono"
+        data-lightbox-close
+        aria-label="Close photo preview"
+      >
+        &times; Close
+      </button>
+    </div>
     <img src="" alt="" class="lightbox-img" data-lightbox-img />
-    <p class="lightbox-cap mono" data-lightbox-cap></p>
+    <p class="lightbox-cap" data-lightbox-cap></p>
   </div>
 </dialog>
 
 <style>
+  .breakout-blur {
+    display: none;
+  }
+
+  @media (min-width: 800px) {
+    .breakout-blur {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 24;
+      pointer-events: none;
+      opacity: 0;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      background-color: rgba(250, 250, 248, 0.35);
+      transition: opacity 160ms ease;
+    }
+
+    :global([data-theme='dark']) .breakout-blur {
+      background-color: rgba(16, 16, 16, 0.45);
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .breakout-blur {
+        display: none;
+      }
+    }
+  }
+
+  .cork-slot {
+    position: relative;
+    height: 460px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 25;
+  }
+
   .corkboard-frame {
-    padding: 10px;
-    border-radius: var(--radius-md);
-    background: linear-gradient(145deg, #7c512c, #59371b);
+    --p: 0;
+    width: 100%;
+    height: 460px;
+    padding: 12px;
+    border-radius: 10px;
+    background: linear-gradient(155deg, #f3e4c2, #ead7ad 55%, #d6be8c);
     box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.18),
-      var(--shadow-lg);
+      inset 0 2px 2px rgba(255, 255, 255, 0.65),
+      inset 0 -2px 4px rgba(105, 77, 36, 0.25),
+      0 14px 36px rgba(23, 23, 23, 0.12);
+    transform-origin: center center;
+  }
+
+  /* Author expanded size on desktop and scale down smoothly at rest */
+  @media (min-width: 800px) {
+    .corkboard-frame {
+      width: min(1160px, calc(100vw - 32px));
+      flex-shrink: 0;
+      transform: scale(calc(0.56 + 0.44 * var(--p, 0)));
+      transition: transform 80ms linear;
+    }
   }
 
   .moments-board {
     position: relative;
-    height: 460px;
+    width: 100%;
+    height: 100%;
     border-radius: 4px;
-    background-color: #c89b6e;
-    background-image:
-      radial-gradient(rgba(92, 56, 24, 0.14) 1px, transparent 1px),
-      radial-gradient(rgba(255, 232, 200, 0.16) 1px, transparent 1px);
-    background-size:
-      14px 14px,
-      21px 21px;
-    background-position:
-      0 0,
-      7px 9px;
-    box-shadow: inset 0 0 28px rgba(58, 34, 12, 0.28);
+    background-color: #b98b57;
+    box-shadow: inset 0 0 28px rgba(58, 34, 12, 0.32);
     overflow: hidden;
     cursor: grab;
-    touch-action: none;
+    touch-action: pan-y;
     user-select: none;
 
     &:active {
@@ -143,7 +239,7 @@ const optimized = await Promise.all(
 
   :global([data-theme='dark']) .moments-board {
     background-color: #6d4f33;
-    box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.45);
+    box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.48);
   }
 
   .board-hud {
@@ -159,18 +255,14 @@ const optimized = await Promise.all(
     pointer-events: none;
   }
 
-  .board-hint,
-  .hud-btn {
-    padding: 0.28rem 0.6rem;
-    border-radius: var(--radius-full);
-    background-color: rgba(250, 250, 248, 0.92);
-    border: 1px solid rgba(23, 23, 23, 0.15);
-    font-size: 0.6875rem;
-    color: #171717;
-    box-shadow: var(--shadow-sm);
-  }
-
   .board-hint {
+    margin: 0;
+    padding: 0.15rem 0.55rem;
+    border-radius: var(--radius-full);
+    background-color: rgba(243, 236, 220, 0.88);
+    font-family: var(--font-hand);
+    font-size: 16px;
+    color: #5c3a1a;
     transition: opacity var(--duration-slow) var(--ease-standard);
   }
 
@@ -183,7 +275,14 @@ const optimized = await Promise.all(
   }
 
   .hud-btn {
+    padding: 0.25rem 0.55rem;
+    border-radius: var(--radius-full);
+    background-color: rgba(243, 236, 220, 0.92);
+    border: 1px solid rgba(92, 58, 26, 0.22);
+    font-size: 11px;
+    color: #291a0c;
     cursor: pointer;
+
     &:hover {
       background-color: #ffffff;
     }
@@ -191,8 +290,10 @@ const optimized = await Promise.all(
 
   .moments-canvas {
     position: relative;
-    width: 1040px;
+    width: 1120px;
     height: 680px;
+    background-repeat: repeat;
+    background-size: 256px 256px;
     transform-origin: 25% 25%;
     will-change: transform;
   }
@@ -201,42 +302,62 @@ const optimized = await Promise.all(
     position: absolute;
     left: var(--bx);
     top: var(--by);
-    width: 188px;
+    width: 192px;
     margin: 0;
-    padding: 12px 8px 10px;
-    background-color: #ffffff;
-    border: 1px solid rgba(0, 0, 0, 0.08);
+    padding: 10px 8px 10px;
+    text-align: left;
+    background-color: #f3ecdc;
+    border: 1px solid rgba(92, 58, 26, 0.15);
     border-radius: 2px;
-    box-shadow: 0 6px 16px rgba(34, 20, 8, 0.25);
+    box-shadow: 0 5px 14px rgba(34, 20, 8, 0.26);
     transform: rotate(var(--brot));
     cursor: pointer;
-    transition: transform var(--duration-base) var(--ease-spring);
+    transition: transform 200ms var(--ease-spring);
 
     &:hover {
       z-index: 10;
-      transform: rotate(0deg) scale(1.04);
+      transform: translateY(-6px) rotate(0deg);
     }
   }
 
-  .pushpin {
+  /* Washi tape strips */
+  .washi-tape {
     position: absolute;
-    top: -5px;
+    top: -8px;
     left: 50%;
-    transform: translateX(-50%);
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    background-color: var(--pin);
-    box-shadow:
-      inset 0 -2px 2px rgba(0, 0, 0, 0.35),
-      0 2px 4px rgba(0, 0, 0, 0.35);
+    width: 52px;
+    height: 15px;
+    transform: translateX(-50%) rotate(-3deg);
+    opacity: 0.85;
     pointer-events: none;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+  }
+
+  .tape-teal {
+    background-color: rgba(20, 184, 166, 0.65);
+    background-image: radial-gradient(#ffffff 18%, transparent 20%);
+    background-size: 8px 8px;
+  }
+
+  .tape-pink {
+    background-color: rgba(244, 114, 182, 0.65);
+    background-image: repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.45) 0 4px,
+      transparent 4px 8px
+    );
+    transform: translateX(-50%) rotate(4deg);
+  }
+
+  .tape-tan {
+    background-color: rgba(214, 184, 134, 0.8);
+    transform: translateX(-50%) rotate(-1deg);
   }
 
   .board-frame {
     aspect-ratio: 4 / 3;
     overflow: hidden;
-    background-color: #e5e5e0;
+    background-color: #dfd7c5;
   }
 
   .board-img {
@@ -246,16 +367,18 @@ const optimized = await Promise.all(
   }
 
   .board-caption {
+    display: block;
     margin-top: 6px;
-    font-size: 0.65rem;
-    line-height: 1.3;
-    color: #333333;
+    font-family: var(--font-hand);
+    font-size: 16px;
+    line-height: 1.15;
+    color: var(--ink);
   }
 
   .cork-lightbox {
     margin: auto;
     padding: var(--space-4);
-    max-width: min(92vw, 680px);
+    max-width: min(92vw, 720px);
     background-color: var(--bg-elevated);
     color: var(--text);
     border: 1px solid var(--border-strong);
@@ -263,8 +386,8 @@ const optimized = await Promise.all(
     box-shadow: var(--shadow-lg);
 
     &::backdrop {
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(3px);
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
     }
   }
 
@@ -273,10 +396,16 @@ const optimized = await Promise.all(
     gap: var(--space-3);
   }
 
-  .lightbox-close {
-    justify-self: end;
-    font-size: var(--text-xs);
-    padding: 0.25rem 0.5rem;
+  .lightbox-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .lightbox-btn {
+    font-size: var(--text-mono);
+    padding: 0.3rem 0.6rem;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-xs);
   }
@@ -289,12 +418,19 @@ const optimized = await Promise.all(
   }
 
   .lightbox-cap {
-    font-size: var(--text-xs);
-    color: var(--text-secondary);
+    font-family: var(--font-hand);
+    font-size: 20px;
+    color: var(--text);
+    text-align: center;
   }
 
   /* Reduced-motion / No-JS horizontal scroll-snap fallback */
   @media (prefers-reduced-motion: reduce) {
+    .corkboard-frame {
+      width: 100% !important;
+      transform: none !important;
+    }
+
     .moments-board {
       height: auto;
       overflow-x: auto;
@@ -322,6 +458,11 @@ const optimized = await Promise.all(
       scroll-snap-align: start;
       transform: none;
     }
+  }
+
+  :global([data-motion='reduced']) .corkboard-frame {
+    width: 100% !important;
+    transform: none !important;
   }
 
   :global([data-motion='reduced']) .moments-board {

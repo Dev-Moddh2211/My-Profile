@@ -1,26 +1,48 @@
 ---
 interface Props {
   title: string;
+  subtitle?: string;
+  monogram?: string;
   badge?: string;
   meta?: string;
   open?: boolean;
   extra?: boolean;
 }
 
-const { title, badge, meta, open = false, extra = false } = Astro.props;
+const {
+  title,
+  subtitle,
+  monogram,
+  badge,
+  meta,
+  open = false,
+  extra = false,
+} = Astro.props;
 ---
 
 <details class="disclosure" open={open} data-extra={extra ? 'true' : undefined}>
   <summary class="disclosure-summary">
     <span class="disclosure-left">
+      {
+        monogram && (
+          <span class="disclosure-monogram mono" aria-hidden="true">
+            {monogram}
+          </span>
+        )
+      }
+      <span class="disclosure-titles">
+        <span class="disclosure-title">{title}</span>
+        {subtitle && <span class="disclosure-subtitle">{subtitle}</span>}
+      </span>
+    </span>
+    <span class="disclosure-right">
+      {badge && <span class="mono-badge">{badge}</span>}
+      {meta && <span class="disclosure-meta mono text-muted">{meta}</span>}
       <span class="disclosure-icon" aria-hidden="true">
         <span class="bar-h"></span>
         <span class="bar-v"></span>
       </span>
-      <span class="disclosure-title">{title}</span>
-      {badge && <span class="mono-badge">{badge}</span>}
     </span>
-    {meta && <span class="disclosure-meta mono text-muted">{meta}</span>}
   </summary>
   <div class="disclosure-body">
     <div class="disclosure-inner">
@@ -32,37 +54,94 @@ const { title, badge, meta, open = false, extra = false } = Astro.props;
 <style>
   .disclosure {
     border-bottom: 1px solid var(--border);
-
-    &:first-child {
-      border-top: 1px solid var(--border);
-    }
   }
 
   .disclosure-summary {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    padding: var(--space-4) var(--space-2);
+    padding: 14px var(--space-2);
     cursor: pointer;
     list-style: none;
-    transition: background-color var(--duration-fast) var(--ease-standard);
+    overflow: hidden;
 
     &::-webkit-details-marker {
       display: none;
     }
 
-    &:hover {
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
       background-color: var(--bg-subtle);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform var(--duration-base) var(--ease-standard);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    &:hover::before {
+      transform: scaleX(1);
     }
   }
 
-  .disclosure-left {
+  .disclosure-left,
+  .disclosure-right {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-3);
+    gap: var(--space-3);
+  }
+
+  .disclosure-left {
     min-width: 0;
+  }
+
+  .disclosure-monogram {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-elevated);
+    font-size: var(--text-mono);
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .disclosure-titles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35em;
+    min-width: 0;
+  }
+
+  .disclosure-title {
+    font-weight: 600;
+    font-size: var(--text-base);
+    color: var(--text);
+  }
+
+  .disclosure-subtitle {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .disclosure-right {
+    flex-shrink: 0;
+  }
+
+  .disclosure-meta {
+    font-size: var(--text-mono);
+    white-space: nowrap;
   }
 
   .disclosure-icon {
@@ -95,18 +174,6 @@ const { title, badge, meta, open = false, extra = false } = Astro.props;
   .disclosure[open] .bar-v {
     transform: translate(-50%, -50%) rotate(0deg);
     opacity: 0;
-  }
-
-  .disclosure-title {
-    font-weight: 500;
-    font-size: var(--text-base);
-    color: var(--text);
-  }
-
-  .disclosure-meta {
-    font-size: var(--text-xs);
-    white-space: nowrap;
-    flex-shrink: 0;
   }
 
   @supports (interpolate-size: allow-keywords) {
@@ -142,7 +209,7 @@ const { title, badge, meta, open = false, extra = false } = Astro.props;
 
   .disclosure-inner {
     overflow: hidden;
-    padding: 0 var(--space-2) var(--space-5) calc(var(--space-2) + 12px + var(--space-3));
+    padding: 0 var(--space-2) var(--space-4) var(--space-2);
     font-size: var(--text-sm);
     color: var(--text-secondary);
   }
@@ -151,10 +218,6 @@ const { title, badge, meta, open = false, extra = false } = Astro.props;
     .disclosure-summary {
       flex-wrap: wrap;
       gap: var(--space-2);
-    }
-
-    .disclosure-inner {
-      padding-left: var(--space-2);
     }
   }
 </style>

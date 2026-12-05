@@ -13,6 +13,21 @@ function isEditableTarget(target: EventTarget | null): boolean {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 }
 
+function depressKbd(key: string, then: () => void): void {
+  const kbd = Array.from(document.querySelectorAll<HTMLElement>('.kbd')).find(
+    (el) => el.textContent?.trim().toLowerCase() === key
+  );
+  if (!kbd) {
+    then();
+    return;
+  }
+  kbd.classList.add('is-depressed');
+  window.setTimeout(() => {
+    kbd.classList.remove('is-depressed');
+    then();
+  }, 120);
+}
+
 export function initShortcuts(onToggleTheme: () => void): void {
   document.addEventListener('keydown', (event: KeyboardEvent) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -53,7 +68,7 @@ export function initShortcuts(onToggleTheme: () => void): void {
         (HTMLElement & { togglePopover?: () => void }) | null;
       if (socialsPopover?.togglePopover) {
         event.preventDefault();
-        socialsPopover.togglePopover();
+        depressKbd('s', () => socialsPopover.togglePopover?.());
       }
       return;
     }
@@ -61,7 +76,7 @@ export function initShortcuts(onToggleTheme: () => void): void {
     const destination = ROUTE_MAP[key];
     if (destination && window.location.pathname !== destination) {
       event.preventDefault();
-      window.location.assign(destination);
+      depressKbd(key, () => window.location.assign(destination));
     }
   });
 }

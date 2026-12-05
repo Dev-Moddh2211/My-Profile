@@ -85,12 +85,12 @@ export const SOCIAL_LINKS: SocialLink[] = [
 
 export const HOME_SECTIONS = [
   { id: 'highlights', eyebrow: '01', title: 'Highlights' },
-  { id: 'experience', eyebrow: '02', title: 'Experience' },
-  { id: 'projects', eyebrow: '03', title: 'Projects' },
-  { id: 'education', eyebrow: '04', title: 'Education' },
-  { id: 'skills', eyebrow: '05', title: 'Skills' },
-  { id: 'competitions', eyebrow: '06', title: 'Competitions' },
-  { id: 'moments', eyebrow: '07', title: 'Moments' },
+  { id: 'moments', eyebrow: '02', title: 'Moments' },
+  { id: 'experience', eyebrow: '03', title: 'Experience' },
+  { id: 'projects', eyebrow: '04', title: 'Projects' },
+  { id: 'competitions', eyebrow: '05', title: 'Competitions' },
+  { id: 'education', eyebrow: '06', title: 'Education' },
+  { id: 'skills', eyebrow: '07', title: 'Skills' },
   { id: 'writing', eyebrow: '08', title: 'Writing' },
   { id: 'contact', eyebrow: '09', title: 'Contact' },
 ] as const;

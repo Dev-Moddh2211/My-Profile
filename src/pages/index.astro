@@ -9,7 +9,7 @@ import SectionHeader from '@/components/ui/SectionHeader.astro';
 import Disclosure from '@/components/ui/Disclosure.astro';
 import ListControls from '@/components/ui/ListControls.astro';
 import { SITE, SOCIAL_LINKS } from '@/data/site';
-import { TIMELINE } from '@/data/timeline';
+import { EXPERIENCE } from '@/data/experience';
 import { FEATURED_PROJECTS, OTHER_PROJECTS } from '@/data/projects';
 import { SCHOOL_EDUCATION, UNIVERSITY_EDUCATION } from '@/data/education';
 import { SKILL_GROUPS } from '@/data/skills';
@@ -25,8 +25,6 @@ const publishedPosts = (await getCollection('blog', ({ data }) => !data.draft)).
 
 const OTHER_INITIAL = 2;
 const otherExtraCount = Math.max(0, OTHER_PROJECTS.length - OTHER_INITIAL);
-
-// Obfuscate email in static HTML; decoded on click
 const [emailUser, emailDomain] = SITE.email.split('@');
 ---
 
@@ -36,7 +34,20 @@ const [emailUser, emailDomain] = SITE.email.split('@');
     <HeroSection />
   </div>
 
-  <!-- 02 Timeline (#experience kept for tick rail) -->
+  <!-- 02 Moments (56px below highlights) -->
+  <section
+    id="moments"
+    class="section moments-section"
+    data-reveal
+    aria-labelledby="heading-moments"
+  >
+    <div class="container">
+      <SectionHeader eyebrow="02" title="Moments" headingId="heading-moments" />
+      <MomentsBoard />
+    </div>
+  </section>
+
+  <!-- 03 Experience -->
   <section
     id="experience"
     class="section deferred-section"
@@ -44,12 +55,19 @@ const [emailUser, emailDomain] = SITE.email.split('@');
     aria-labelledby="heading-experience"
   >
     <div class="container">
-      <SectionHeader eyebrow="02" title="Timeline" headingId="heading-experience" />
-      <div id="timeline-list">
+      <SectionHeader eyebrow="03" title="Experience" headingId="heading-experience" />
+      <div id="experience-list">
         {
-          TIMELINE.map((item) => (
-            <Disclosure title={item.title} badge={item.badge} meta={item.period}>
-              {item.location && <p class="mono text-muted item-loc">{item.location}</p>}
+          EXPERIENCE.map((item) => (
+            <Disclosure
+              title={item.company}
+              subtitle={item.role}
+              monogram={item.monogram}
+              badge={item.badge}
+              meta={item.period}
+              open={Boolean(item.defaultOpen)}
+            >
+              <p class="mono text-muted item-loc">{item.location}</p>
               <ul class="bullet-list">
                 {item.bullets
                   .filter((b) => isDev || b.status === 'confirmed')
@@ -66,11 +84,11 @@ const [emailUser, emailDomain] = SITE.email.split('@');
           ))
         }
       </div>
-      <ListControls targetId="timeline-list" />
+      <ListControls targetId="experience-list" />
     </div>
   </section>
 
-  <!-- 03 Projects -->
+  <!-- 04 Projects -->
   <section
     id="projects"
     class="section deferred-section"
@@ -79,7 +97,7 @@ const [emailUser, emailDomain] = SITE.email.split('@');
   >
     <div class="container stack-lg">
       <SectionHeader
-        eyebrow="03"
+        eyebrow="04"
         title="Projects"
         headingId="heading-projects"
         actionLabel="View all"
@@ -189,7 +207,88 @@ const [emailUser, emailDomain] = SITE.email.split('@');
     </div>
   </section>
 
-  <!-- 04 Education -->
+  <!-- 05 Competitions -->
+  <section
+    id="competitions"
+    class="section deferred-section"
+    data-reveal
+    aria-labelledby="heading-competitions"
+  >
+    <div class="container stack-lg">
+      <SectionHeader eyebrow="05" title="Competitions" headingId="heading-competitions" />
+
+      <div>
+        {
+          COMPETITIONS_LIST.map((comp) => (
+            <Disclosure title={comp.title} badge={comp.badge} meta={comp.year}>
+              <ul class="bullet-list">
+                {comp.details
+                  .filter((d) => isDev || d.status === 'confirmed')
+                  .map((d) => (
+                    <li>
+                      {d.text}
+                      {isDev && d.status === 'pending' && (
+                        <span class="mono-badge">pending</span>
+                      )}
+                    </li>
+                  ))}
+              </ul>
+            </Disclosure>
+          ))
+        }
+      </div>
+
+      <div class="stack-sm">
+        <div class="row-between">
+          <h3 class="sub-heading mono text-muted">Competitive programming</h3>
+          <span class="mono text-muted" style="font-size: var(--text-mono)">
+            Data refreshed {generatedStats.refreshedAt}
+          </span>
+        </div>
+        <div class="cp-strip">
+          {
+            cpStats
+              .filter((stat) => isDev || stat.status === 'confirmed')
+              .map((stat) => (
+                <a
+                  class="surface-card cp-card"
+                  href={stat.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${stat.platform} profile @${stat.handle} (opens in new tab)`}
+                >
+                  <div class="cp-head">
+                    <span class="cp-name">{stat.platform}</span>
+                    <div class="cluster">
+                      {isDev && !stat.verified && (
+                        <span class="mono-badge">unverified</span>
+                      )}
+                      <span class="mono-badge">@{stat.handle} &#8599;</span>
+                    </div>
+                  </div>
+                  <dl class="cp-metrics mono">
+                    <div>
+                      <dt>Rating</dt>
+                      <dd>{stat.rating ?? '—'}</dd>
+                    </div>
+                    <div>
+                      <dt>Max</dt>
+                      <dd>{stat.maxRating ?? '—'}</dd>
+                    </div>
+                    <div>
+                      <dt>Solved</dt>
+                      <dd>{stat.solved ?? '—'}</dd>
+                    </div>
+                  </dl>
+                </a>
+              ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 Education -->
   <section
     id="education"
     class="section deferred-section"
@@ -197,7 +296,7 @@ const [emailUser, emailDomain] = SITE.email.split('@');
     aria-labelledby="heading-education"
   >
     <div class="container stack-md">
-      <SectionHeader eyebrow="04" title="Education" headingId="heading-education" />
+      <SectionHeader eyebrow="06" title="Education" headingId="heading-education" />
 
       <article class="surface-card stack-md">
         <div class="edu-top">
@@ -249,10 +348,15 @@ const [emailUser, emailDomain] = SITE.email.split('@');
     </div>
   </section>
 
-  <!-- 05 Skills -->
-  <section id="skills" class="section deferred-section" aria-labelledby="heading-skills">
+  <!-- 07 Skills -->
+  <section
+    id="skills"
+    class="section deferred-section"
+    data-reveal
+    aria-labelledby="heading-skills"
+  >
     <div class="container">
-      <SectionHeader eyebrow="05" title="Skills" headingId="heading-skills" />
+      <SectionHeader eyebrow="07" title="Skills" headingId="heading-skills" />
       <div class="skills-grid">
         {
           SKILL_GROUPS.map((group) => (
@@ -270,129 +374,13 @@ const [emailUser, emailDomain] = SITE.email.split('@');
     </div>
   </section>
 
-  <!-- 06 Competitions -->
-  <section
-    id="competitions"
-    class="section deferred-section"
-    data-reveal
-    aria-labelledby="heading-competitions"
-  >
-    <div class="container stack-lg">
-      <SectionHeader eyebrow="06" title="Competitions" headingId="heading-competitions" />
-
-      <div>
-        {
-          COMPETITIONS_LIST.map((comp) => (
-            <Disclosure title={comp.title} badge={comp.badge} meta={comp.year}>
-              <ul class="bullet-list">
-                {comp.details
-                  .filter((d) => isDev || d.status === 'confirmed')
-                  .map((d) => (
-                    <li>
-                      {d.text}
-                      {isDev && d.status === 'pending' && (
-                        <span class="mono-badge">pending</span>
-                      )}
-                    </li>
-                  ))}
-              </ul>
-            </Disclosure>
-          ))
-        }
-      </div>
-
-      <div class="stack-sm">
-        <div class="row-between">
-          <h3 class="sub-heading mono text-muted">Competitive programming</h3>
-          <span class="mono text-muted" style="font-size: var(--text-xs)">
-            Data refreshed {generatedStats.refreshedAt}
-          </span>
-        </div>
-        <div class="cp-strip">
-          {
-            cpStats
-              .filter((stat) => isDev || stat.status === 'confirmed')
-              .map((stat) => (
-                <a
-                  class="surface-card cp-card"
-                  href={stat.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${stat.platform} profile @${stat.handle} (opens in new tab)`}
-                >
-                  <div class="cp-head">
-                    <span class="cp-name">{stat.platform}</span>
-                    <div class="cluster">
-                      {isDev && !stat.verified && (
-                        <span class="mono-badge">unverified</span>
-                      )}
-                      <span class="mono-badge">@{stat.handle} &#8599;</span>
-                    </div>
-                  </div>
-                  <dl class="cp-metrics mono">
-                    <div>
-                      <dt>Rating</dt>
-                      <dd>{stat.rating ?? '—'}</dd>
-                    </div>
-                    <div>
-                      <dt>Max</dt>
-                      <dd>{stat.maxRating ?? '—'}</dd>
-                    </div>
-                    <div>
-                      <dt>Solved</dt>
-                      <dd>{stat.solved ?? '—'}</dd>
-                    </div>
-                  </dl>
-                </a>
-              ))
-          }
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 07 Moments -->
-  <section
-    id="moments"
-    class="section deferred-section"
-    data-reveal
-    aria-labelledby="heading-moments"
-  >
-    <div class="container">
-      <SectionHeader eyebrow="07" title="Moments" headingId="heading-moments" />
-      <MomentsBoard />
-    </div>
-  </section>
-
-  <!-- Direction / Lab Teaser -->
-  <section class="section deferred-section" aria-labelledby="heading-direction">
-    <div class="container">
-      <SectionHeader
-        eyebrow="Lab"
-        title="Direction & Interactive Lab"
-        headingId="heading-direction"
-        actionLabel="Open /lab"
-        actionHref="/lab"
-      />
-      <a class="surface-card lab-teaser" href="/lab">
-        <div class="stack-sm">
-          <strong>Interactive Experiments &rarr;</strong>
-          <p class="text-muted">
-            Explore Bayes&apos; rule (the 8.33% problem) on a 1,000-person grid and play
-            Nim against an optimal XOR bot.
-          </p>
-        </div>
-        <kbd class="kbd">l</kbd>
-      </a>
-    </div>
-  </section>
-
   <!-- 08 Writing (hidden in production when 0 published posts) -->
   {
     (publishedPosts.length > 0 || isDev) && (
       <section
         id="writing"
         class="section deferred-section"
+        data-reveal
         aria-labelledby="heading-writing"
       >
         <div class="container">
@@ -429,6 +417,33 @@ const [emailUser, emailDomain] = SITE.email.split('@');
       </section>
     )
   }
+
+  <!-- Direction / Lab Teaser -->
+  <section
+    class="section deferred-section"
+    data-reveal
+    aria-labelledby="heading-direction"
+  >
+    <div class="container">
+      <SectionHeader
+        eyebrow="Lab"
+        title="Direction & Interactive Lab"
+        headingId="heading-direction"
+        actionLabel="Open /lab"
+        actionHref="/lab"
+      />
+      <a class="surface-card lab-teaser" href="/lab">
+        <div class="stack-sm">
+          <strong>Interactive Experiments &rarr;</strong>
+          <p class="text-muted">
+            Explore Bayes&apos; rule (the 8.33% problem) on a 1,000-person grid and play
+            Nim against an optimal XOR bot.
+          </p>
+        </div>
+        <kbd class="kbd">l</kbd>
+      </a>
+    </div>
+  </section>
 
   <!-- 09 Contact -->
   <section
@@ -491,13 +506,17 @@ const [emailUser, emailDomain] = SITE.email.split('@');
 </script>
 
 <style>
+  .moments-section {
+    padding-top: 56px;
+    padding-bottom: 48px;
+  }
+
   .deferred-section {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 320px;
+    contain: layout style;
   }
 
   .item-loc {
-    font-size: var(--text-xs);
+    font-size: var(--text-mono);
     margin-bottom: var(--space-2);
   }
 
@@ -535,7 +554,7 @@ const [emailUser, emailDomain] = SITE.email.split('@');
 
   .proj-year,
   .proj-links {
-    font-size: var(--text-xs);
+    font-size: var(--text-mono);
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -557,7 +576,7 @@ const [emailUser, emailDomain] = SITE.email.split('@');
   }
 
   .sub-heading {
-    font-size: var(--text-xs);
+    font-size: var(--text-mono);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     margin-bottom: var(--space-3);
@@ -568,7 +587,6 @@ const [emailUser, emailDomain] = SITE.email.split('@');
     color: var(--text);
   }
 
-  /* Education */
   .edu-top {
     display: flex;
     flex-wrap: wrap;
@@ -583,8 +601,8 @@ const [emailUser, emailDomain] = SITE.email.split('@');
   }
 
   .edu-monogram {
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 2.5rem;
+    height: 2.5rem;
     flex: 0 0 auto;
     display: flex;
     align-items: center;
@@ -592,7 +610,7 @@ const [emailUser, emailDomain] = SITE.email.split('@');
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
     background-color: var(--bg-subtle);
-    font-size: var(--text-xs);
+    font-size: var(--text-mono);
     font-weight: 700;
     letter-spacing: 0.04em;
   }
@@ -610,7 +628,7 @@ const [emailUser, emailDomain] = SITE.email.split('@');
     display: grid;
     justify-items: end;
     gap: 2px;
-    font-size: var(--text-xs);
+    font-size: var(--text-mono);
   }
 
   .courses-grid {
@@ -648,10 +666,9 @@ const [emailUser, emailDomain] = SITE.email.split('@');
     font-weight: 500;
   }
 
-  /* Skills */
   .skills-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: var(--space-4);
   }
 
@@ -660,15 +677,14 @@ const [emailUser, emailDomain] = SITE.email.split('@');
   }
 
   .skill-label {
-    font-size: var(--text-xs);
+    font-size: var(--text-mono);
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
 
-  /* CP Strip */
   .cp-strip {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: var(--space-3);
   }
 
@@ -696,11 +712,11 @@ const [emailUser, emailDomain] = SITE.email.split('@');
     grid-template-columns: repeat(3, 1fr);
     gap: var(--space-2);
     margin: 0;
-    font-size: var(--text-xs);
+    font-size: var(--text-mono);
 
     & dt {
       color: var(--text-secondary);
-      font-size: 0.6875rem;
+      font-size: 10px;
     }
 
     & dd {
@@ -710,7 +726,6 @@ const [emailUser, emailDomain] = SITE.email.split('@');
     }
   }
 
-  /* Writing */
   .writing-list {
     list-style: none;
     padding: 0;
@@ -740,11 +755,10 @@ const [emailUser, emailDomain] = SITE.email.split('@');
   }
 
   .writing-date {
-    font-size: var(--text-xs);
+    font-size: var(--text-mono);
     white-space: nowrap;
   }
 
-  /* Contact */
   .contact-layout {
     display: flex;
     flex-wrap: wrap;
@@ -766,20 +780,12 @@ const [emailUser, emailDomain] = SITE.email.split('@');
     align-items: center;
     gap: 0.25em;
     font-size: var(--text-sm);
-    text-decoration: underline;
-    text-decoration-style: dotted;
-    text-decoration-color: var(--border-strong);
-    text-underline-offset: 0.22em;
+    text-decoration: none;
+    border-bottom: 1px dotted var(--border-strong);
 
     &:hover {
       color: var(--accent);
-      text-decoration-color: var(--accent);
-    }
-  }
-
-  @media (max-width: 600px) {
-    .edu-meta {
-      justify-items: start;
+      border-bottom-color: var(--accent);
     }
   }
 
@@ -802,5 +808,11 @@ const [emailUser, emailDomain] = SITE.email.split('@');
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-2);
+  }
+
+  @media (max-width: 600px) {
+    .edu-meta {
+      justify-items: start;
+    }
   }
 </style>

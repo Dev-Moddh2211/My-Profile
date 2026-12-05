@@ -1,10 +1,14 @@
 import { registerRaf } from './raf';
 import { getSettings } from './settings';
+import { playSound } from './sound';
 
 export function initMomentsBoard(): void {
+  const slot = document.querySelector<HTMLElement>('[data-cork-slot]');
+  const frame = document.querySelector<HTMLElement>('[data-cork-frame]');
   const board = document.querySelector<HTMLElement>('[data-moments-board]');
   const canvas = document.querySelector<HTMLElement>('[data-moments-canvas]');
-  if (!board || !canvas) return;
+  const blurOverlay = document.querySelector<HTMLElement>('[data-breakout-blur]');
+  if (!board || !canvas || !frame || !slot) return;
 
   // Lazy hydrate images via IntersectionObserver
   const imgs = Array.from(board.querySelectorAll<HTMLImageElement>('img[data-src]'));
@@ -31,16 +35,89 @@ export function initMomentsBoard(): void {
     });
   }
 
-  // Lightbox click-to-enlarge
+  // Lightbox with prev/next & arrow-key navigation + focus return
+  const cards = Array.from(board.querySelectorAll<HTMLButtonElement>('.board-card'));
   const dialog = document.querySelector<HTMLDialogElement>('[data-board-lightbox]');
   const lbImg = dialog?.querySelector<HTMLImageElement>('[data-lightbox-img]');
   const lbCap = dialog?.querySelector<HTMLElement>('[data-lightbox-cap]');
+  let activeIdx = 0;
+  let lastTrigger: HTMLElement | null = null;
+
+  const showSlide = (idx: number) => {
+    if (!lbImg || !lbCap || cards.length === 0) return;
+    activeIdx = (idx + cards.length) % cards.length;
+    const card = cards[activeIdx];
+    lbImg.src = card.dataset.fullSrc ?? '';
+    lbImg.alt = card.dataset.caption ?? '';
+    lbCap.textContent = card.dataset.caption ?? '';
+  };
+
+  const openLightbox = (idx: number, trigger: HTMLElement) => {
+    if (!dialog) return;
+    lastTrigger = trigger;
+    showSlide(idx);
+    playSound('pop');
+    dialog.showModal();
+  };
+
+  dialog?.querySelector('[data-lightbox-prev]')?.addEventListener('click', () => {
+    showSlide(activeIdx - 1);
+  });
+  dialog?.querySelector('[data-lightbox-next]')?.addEventListener('click', () => {
+    showSlide(activeIdx + 1);
+  });
   dialog?.querySelector('[data-lightbox-close]')?.addEventListener('click', () => {
     dialog.close();
   });
+  dialog?.addEventListener('close', () => {
+    lastTrigger?.focus();
+  });
+  dialog?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      showSlide(activeIdx - 1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      showSlide(activeIdx + 1);
+    }
+  });
 
-  if (getSettings().reducedEffects) return;
+  if (getSettings().reducedEffects) {
+    cards.forEach((c, i) => c.addEventListener('click', () => openLightbox(i, c)));
+    return;
+  }
 
+  // Breakout progress via IntersectionObserver + shared rAF (desktop >= 800px)
+  if (window.innerWidth >= 800 && 'IntersectionObserver' in window) {
+    let watching = false;
+    let unregBreakout: (() => void) | null = null;
+
+    const updateBreakout = () => {
+      const r = slot.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      const center = r.top + r.height / 2;
+      const dist = Math.abs(center - vh / 2);
+      const p = Math.max(0, Math.min(1, 1 - dist / (vh * 0.48)));
+      frame.style.setProperty('--p', p.toFixed(3));
+      if (blurOverlay) {
+        blurOverlay.style.opacity = p > 0.25 ? ((p - 0.25) * 0.9).toFixed(3) : '0';
+      }
+    };
+
+    const bio = new IntersectionObserver((entries) => {
+      watching = entries.some((e) => e.isIntersecting);
+      if (watching && !unregBreakout) {
+        unregBreakout = registerRaf(updateBreakout);
+      } else if (!watching && unregBreakout) {
+        unregBreakout();
+        unregBreakout = null;
+        if (blurOverlay) blurOverlay.style.opacity = '0';
+      }
+    });
+    bio.observe(slot);
+  }
+
+  // Pan & zoom (plain wheel scrolls page; Ctrl/Cmd + wheel zooms)
   const hint = board.querySelector<HTMLElement>('[data-board-hint]');
   let tx = 0;
   let ty = 0;
@@ -56,9 +133,7 @@ export function initMomentsBoard(): void {
   let pinchDist = 0;
 
   const markInteracted = () => {
-    if (hint && hint.style.opacity !== '0') {
-      hint.style.opacity = '0';
-    }
+    if (hint && hint.style.opacity !== '0') hint.style.opacity = '0';
   };
 
   const applyTransform = () => {
@@ -106,6 +181,15 @@ export function initMomentsBoard(): void {
       scale *= btn.dataset.boardZoom === 'in' ? 1.18 : 0.85;
       applyTransform();
     });
+  });
+
+  board.querySelector('[data-board-fullscreen]')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!document.fullscreenElement) {
+      void frame.requestFullscreen?.();
+    } else {
+      void document.exitFullscreen?.();
+    }
   });
 
   board.addEventListener('pointerdown', (e) => {
@@ -161,16 +245,13 @@ export function initMomentsBoard(): void {
     if (pointers.size < 2) pinchDist = 0;
     if (dragging && pointers.size === 0) {
       dragging = false;
-      if (!moved && dialog && lbImg && lbCap) {
+      if (!moved) {
         const card =
           e.target instanceof Element
-            ? e.target.closest<HTMLElement>('.board-card')
+            ? e.target.closest<HTMLButtonElement>('.board-card')
             : null;
-        if (card?.dataset.fullSrc) {
-          lbImg.src = card.dataset.fullSrc;
-          lbImg.alt = card.dataset.caption ?? '';
-          lbCap.textContent = card.dataset.caption ?? '';
-          dialog.showModal();
+        if (card) {
+          openLightbox(Number(card.dataset.idx ?? 0), card);
           return;
         }
       }
@@ -181,13 +262,14 @@ export function initMomentsBoard(): void {
   board.addEventListener('pointerup', endPointer);
   board.addEventListener('pointercancel', endPointer);
 
+  // Plain wheel scrolls the PAGE; only Ctrl/Cmd + wheel zooms the board
   board.addEventListener(
     'wheel',
     (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       markInteracted();
-      const delta = e.deltaY < 0 ? 1.08 : 0.92;
-      scale *= delta;
+      scale *= e.deltaY < 0 ? 1.08 : 0.92;
       applyTransform();
     },
     { passive: false }

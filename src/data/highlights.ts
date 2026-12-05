@@ -1,28 +1,41 @@
 export interface HighlightItem {
-  label: string;
   text: string;
   href?: string;
+  status: 'confirmed' | 'pending';
 }
 
 export const HIGHLIGHTS: HighlightItem[] = [
   {
-    label: 'Degree',
-    text: 'B.Tech Information Technology · IIIT Sonepat',
+    text: 'Codeforces Specialist 1591 · CodeChef 3★ 1751',
+    href: 'https://www.codechef.com/users/each_hyena_31',
+    status: 'confirmed',
   },
   {
-    label: 'Batch',
-    text: 'Class of 2027',
+    text: 'ICPC Asia West Amritapuri Regionalist',
+    status: 'confirmed',
   },
   {
-    label: 'Academic performance',
-    text: '8.7391 / 10 CGPA (upto 6th semester)',
+    text: 'B.Tech IT, IIIT Sonepat · CGPA 8.74 · class of 2027',
+    status: 'confirmed',
   },
   {
-    label: 'Competitive programming',
-    text: 'ICPC Regionalist · Amritapuri 2025',
+    text: 'Shipped a bilingual Gujarati/English community platform',
+    status: 'confirmed',
   },
   {
-    label: 'Competitions',
-    text: 'Selected for ICPC 2025 and 2026',
+    text: 'Built Document Copilot: hybrid RAG over 25+ SEC filings, sub-200 ms retrieval',
+    status: 'confirmed',
+  },
+  {
+    text: 'Built Code Arena: Docker-sandboxed online judge in 4 languages',
+    status: 'confirmed',
+  },
+  {
+    text: 'LLM evaluation work at Outlier AI',
+    status: 'confirmed',
+  },
+  {
+    text: 'JEE Advanced qualified',
+    status: 'confirmed',
   },
 ];

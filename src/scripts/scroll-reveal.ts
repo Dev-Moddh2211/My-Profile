@@ -36,8 +36,18 @@ export function initScrollReveal(): void {
         }
       }
     },
-    { threshold: 0.06, rootMargin: '0px 0px -30px 0px' }
+    { threshold: 0.04, rootMargin: '0px 0px -20px 0px' }
   );
 
   pending.forEach((el) => io.observe(el));
+
+  // Safety fallback: ensure no section can ever remain hidden
+  window.setTimeout(() => {
+    pending.forEach((el) => {
+      if (el.dataset.reveal !== 'done') {
+        el.dataset.reveal = 'done';
+        io.unobserve(el);
+      }
+    });
+  }, 1500);
 }
