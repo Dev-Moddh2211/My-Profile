@@ -1,0 +1,156 @@
+---
+import { PROJECTS } from '@/data/projects';
+
+const isDev = import.meta.env.DEV;
+const commandProjects = PROJECTS.filter(
+  (project) => isDev || project.status === 'confirmed'
+).map((project) => ({
+  title: project.title,
+  detail: project.oneLiner,
+  group: 'Projects',
+  href: project.links.caseStudy,
+}));
+---
+
+<dialog class="command-dialog" data-command-dialog aria-labelledby="command-title">
+  <script
+    type="application/json"
+    data-command-projects
+    set:html={JSON.stringify(commandProjects)}
+  />
+  <form method="dialog" class="command-shell">
+    <label id="command-title" class="sr-only" for="command-input">Search the site</label>
+    <div class="command-search-row">
+      <span class="mono" aria-hidden="true">⌘</span>
+      <input
+        id="command-input"
+        type="search"
+        autocomplete="off"
+        placeholder="Search pages, projects, and actions…"
+        data-command-input
+      />
+      <kbd class="kbd">Esc</kbd>
+    </div>
+    <div
+      class="command-results"
+      data-command-results
+      role="listbox"
+      aria-label="Command results"
+      aria-live="polite"
+    >
+    </div>
+    <p class="command-empty" data-command-empty hidden>No matching results.</p>
+    <div class="command-footer mono">
+      <span>↑↓ navigate</span><span>↵ select</span><span>Esc close</span>
+    </div>
+  </form>
+</dialog>
+
+<style>
+  .command-dialog {
+    width: min(38rem, calc(100vw - 2rem));
+    max-height: min(78vh, 42rem);
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    color: var(--text);
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transform: scale(0.98);
+    transition:
+      opacity 140ms ease,
+      transform 140ms ease,
+      overlay 140ms allow-discrete,
+      display 140ms allow-discrete;
+  }
+
+  .command-dialog[open] {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .command-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(2px);
+  }
+  .command-shell {
+    display: grid;
+  }
+  .command-search-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .command-search-row input {
+    min-width: 0;
+    flex: 1;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--text-sm);
+  }
+  .command-results {
+    max-height: 55vh;
+    overflow: auto;
+    padding: 0.45rem;
+  }
+  .command-group-label {
+    padding: 0.65rem 0.65rem 0.35rem;
+    color: var(--text-secondary);
+    font: 10px var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .command-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+  }
+  .command-option:hover,
+  .command-option[aria-selected='true'] {
+    background: var(--bg-subtle);
+  }
+  .command-option small {
+    color: var(--text-secondary);
+    font: 10px var(--font-mono);
+  }
+  .command-empty {
+    padding: 1rem;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+  .command-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.85rem;
+    padding: 0.65rem 1rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 9px;
+  }
+  @starting-style {
+    .command-dialog[open] {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .command-dialog {
+      transition: none;
+    }
+  }
+</style>
