@@ -58,6 +58,8 @@ export function initPet(): void {
   let dir = 1;
   let stateUntil = performance.now() + 3000;
   let lastFrame = 0;
+  let lastActivity = performance.now();
+  let lastDockHop = 0;
   let mx = -999;
   let my = -999;
   let unreg: (() => void) | null = null;
@@ -65,10 +67,12 @@ export function initPet(): void {
   const onMove = (e: PointerEvent) => {
     mx = e.clientX;
     my = e.clientY;
+    lastActivity = performance.now();
   };
   document.addEventListener('pointermove', onMove, { passive: true });
 
   btn.addEventListener('click', () => {
+    lastActivity = performance.now();
     state = 'happy';
     stateUntil = performance.now() + 900;
     const [text, ok] = VERDICTS[Math.floor(Math.random() * VERDICTS.length)];
@@ -91,7 +95,9 @@ export function initPet(): void {
     const dy = my - (window.innerHeight - 20);
     const dist = Math.hypot(dx, dy);
 
-    if (state !== 'happy') {
+    if (now - lastActivity > 20_000 && state !== 'happy') {
+      state = 'sleep';
+    } else if (state !== 'happy') {
       if (dist < 90) {
         state = 'startled';
         dir = dx >= 0 ? -1 : 1;
@@ -121,22 +127,25 @@ export function initPet(): void {
       dir = -1;
     }
 
-    // Keep pet at least 24px horizontally away from #bottom-dock
+    let dockHop = 0;
     const dock = document.getElementById('bottom-dock');
     if (dock && !dock.hidden) {
       const dr = dock.getBoundingClientRect();
-      if (dr.width > 0 && x > dr.left - 54 && x < dr.right + 24) {
-        if (dir > 0) {
-          x = dr.left - 54;
-          dir = -1;
-        } else {
-          x = dr.right + 24;
-          dir = 1;
-        }
+      const overDock = dr.width > 0 && x + 28 > dr.left && x < dr.right;
+      if (overDock) {
+        if (now - lastDockHop > 1200) lastDockHop = now;
+        const p = Math.min(1, (now - lastDockHop) / 600);
+        dockHop = -Math.sin(p * Math.PI) * 42;
       }
     }
 
-    const hop = state === 'happy' ? -6 : state === 'sleep' ? 2 : 0;
+    const hop = state === 'happy' ? -6 : state === 'sleep' ? 2 : dockHop;
+    btn.setAttribute(
+      'aria-label',
+      state === 'sleep'
+        ? 'Pixel bug pet is sleeping — click for a judge verdict'
+        : 'Pixel bug pet — click for a judge verdict'
+    );
     host.style.transform = `translate3d(${x.toFixed(1)}px,${hop}px,0) scaleX(${dir})`;
   };
 

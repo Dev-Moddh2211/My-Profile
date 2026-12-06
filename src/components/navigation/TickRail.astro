@@ -1,12 +1,7 @@
 ---
 import { HOME_SECTIONS } from '@/data/site';
 
-interface Props {
-  hasWriting?: boolean;
-}
-
-const { hasWriting = true } = Astro.props;
-const ticks = HOME_SECTIONS.filter((s) => hasWriting || s.id !== 'writing');
+const ticks = HOME_SECTIONS;
 ---
 
 <nav class="tick-rail" data-tick-rail aria-label="Section progress">

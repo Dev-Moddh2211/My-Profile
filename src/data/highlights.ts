@@ -1,3 +1,5 @@
+import cpStats from './cp-stats.json';
+
 export interface HighlightItem {
   text: string;
   href?: string;
@@ -6,9 +8,9 @@ export interface HighlightItem {
 
 export const HIGHLIGHTS: HighlightItem[] = [
   {
-    text: 'Codeforces Specialist 1598 (max) · CodeChef 3★ 1776',
-    href: 'https://codeforces.com/profile/Dev2211',
-    status: 'confirmed',
+    text: `${cpStats[0].rank} ${cpStats[0].maxRating} (max) · CodeChef 3★ ${cpStats[1].rating}${cpStats[1].status === 'pending' ? ' (pending)' : ''}`,
+    href: cpStats[0].url,
+    status: cpStats[0].status as 'confirmed' | 'pending',
   },
   {
     text: 'ICPC Asia West Amritapuri Regionalist',

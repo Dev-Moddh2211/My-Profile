@@ -6,13 +6,6 @@ export interface EducationItem {
   details: string[];
 }
 
-export interface CompetitionProfile {
-  platform: string;
-  handle: string;
-  url: string;
-  note: string;
-}
-
 export const EDUCATION: EducationItem[] = [
   {
     institution: 'Indian Institute of Information Technology (IIIT) Sonepat',
@@ -25,21 +18,6 @@ export const EDUCATION: EducationItem[] = [
       // TODO: Add verified GPA, relevant coursework, or academic honours.
       'TODO: Add verified coursework, GPA, or academic achievements.',
     ],
-  },
-];
-
-export const COMPETITIONS: CompetitionProfile[] = [
-  {
-    platform: 'Codeforces',
-    handle: 'Dev2211',
-    url: 'https://codeforces.com/profile/Dev2211',
-    note: 'Specialist · Rating 1563 (max 1598) · 239 problems solved',
-  },
-  {
-    platform: 'CodeChef',
-    handle: 'each_hyena_31',
-    url: 'https://www.codechef.com/users/each_hyena_31',
-    note: '3★ (Div 2) · Rating 1776 · 20 contests · 69 problems solved',
   },
 ];
 

@@ -4,63 +4,49 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import HeroSection from '@/components/sections/HeroSection.astro';
 import MomentsBoard from '@/components/sections/MomentsBoard.astro';
 import ContactReceipt from '@/components/sections/ContactReceipt.astro';
+import ProjectsSwitcher from '@/components/sections/ProjectsSwitcher.astro';
+import SkillsMarquee from '@/components/sections/SkillsMarquee.astro';
 import TickRail from '@/components/navigation/TickRail.astro';
 import SectionHeader from '@/components/ui/SectionHeader.astro';
 import Disclosure from '@/components/ui/Disclosure.astro';
-import ListControls from '@/components/ui/ListControls.astro';
 import { SITE, SOCIAL_LINKS } from '@/data/site';
 import { EXPERIENCE } from '@/data/experience';
-import { FEATURED_PROJECTS, OTHER_PROJECTS } from '@/data/projects';
-import {
-  RELEVANT_COURSEWORK,
-  SCHOOL_EDUCATION,
-  UNIVERSITY_EDUCATION,
-} from '@/data/education';
-import { SKILL_GROUPS } from '@/data/skills';
-import { COMPETITIONS_LIST } from '@/data/competitions';
+import { PROJECTS } from '@/data/projects';
+import { RELEVANT_COURSEWORK, UNIVERSITY_EDUCATION } from '@/data/education';
 import cpStats from '@/data/cp-stats.json';
-import generatedStats from '@/data/stats.generated.json';
+import { COMPETITIONS_LIST } from '@/data/competitions';
 
 const isDev = import.meta.env.DEV;
-
 const publishedPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
-
-const OTHER_INITIAL = 2;
-const otherExtraCount = Math.max(0, OTHER_PROJECTS.length - OTHER_INITIAL);
 const [emailUser, emailDomain] = SITE.email.split('@');
+const visibleStats = cpStats.filter((stat) => isDev || stat.verified);
+const visibleCompetitions = COMPETITIONS_LIST.map((item) => ({
+  ...item,
+  details: item.details.filter((detail) => isDev || detail.status === 'confirmed'),
+}));
 ---
 
 <BaseLayout>
-  <TickRail hasWriting={publishedPosts.length > 0 || isDev} />
-  <div id="highlights">
-    <HeroSection />
-  </div>
+  <TickRail />
+  <div id="highlights"><HeroSection /></div>
 
-  <!-- 02 Moments (56px below highlights) -->
-  <section
-    id="moments"
-    class="section moments-section"
-    data-reveal
-    aria-labelledby="heading-moments"
-  >
+  <section id="moments" class="section moments-section" aria-labelledby="heading-moments">
     <div class="container">
       <SectionHeader eyebrow="02" title="Moments" headingId="heading-moments" />
       <MomentsBoard />
     </div>
   </section>
 
-  <!-- 03 Experience -->
   <section
     id="experience"
-    class="section deferred-section"
-    data-reveal
+    class="section compact-section"
     aria-labelledby="heading-experience"
   >
     <div class="container">
       <SectionHeader eyebrow="03" title="Experience" headingId="heading-experience" />
-      <div id="experience-list">
+      <div class="experience-list">
         {
           EXPERIENCE.map((item) => (
             <Disclosure
@@ -70,11 +56,12 @@ const [emailUser, emailDomain] = SITE.email.split('@');
               meta={item.period}
               open={Boolean(item.defaultOpen)}
             >
-              <p class="mono text-muted item-loc">
+              <p class="mono text-muted item-location">
                 {item.location}
                 {item.url && (
                   <>
-                    {' · '}
+                    {' '}
+                    ·{' '}
                     <a
                       class="inline-link"
                       href={item.url}
@@ -88,11 +75,11 @@ const [emailUser, emailDomain] = SITE.email.split('@');
               </p>
               <ul class="bullet-list">
                 {item.bullets
-                  .filter((b) => isDev || b.status === 'confirmed')
-                  .map((b) => (
+                  .filter((bullet) => isDev || bullet.status === 'confirmed')
+                  .map((bullet) => (
                     <li>
-                      {b.text}
-                      {isDev && b.status === 'pending' && (
+                      {bullet.text}
+                      {isDev && bullet.status === 'pending' && (
                         <span class="mono-badge">pending</span>
                       )}
                     </li>
@@ -102,445 +89,188 @@ const [emailUser, emailDomain] = SITE.email.split('@');
           ))
         }
       </div>
-      <ListControls targetId="experience-list" />
     </div>
   </section>
 
-  <!-- 04 Projects -->
   <section
     id="projects"
-    class="section deferred-section"
-    data-reveal
+    class="section compact-section"
     aria-labelledby="heading-projects"
   >
-    <div class="container stack-lg">
+    <div class="container">
       <SectionHeader
         eyebrow="04"
-        title="Projects"
+        title={`Projects (${PROJECTS.filter((project) => isDev || project.status === 'confirmed').length})`}
         headingId="heading-projects"
-        actionLabel="View all"
+        actionLabel="All projects"
         actionHref="/projects"
       />
-
-      <div class="featured-stack">
-        {
-          FEATURED_PROJECTS.map((project) => (
-            <article class="proj-card">
-              <div class="proj-top">
-                <div class="cluster">
-                  <span class="mono text-muted proj-year">{project.year}</span>
-                  <span class="mono-badge">{project.category}</span>
-                </div>
-                <div class="proj-links mono">
-                  {project.repoUrl && (
-                    <a
-                      class="inline-link"
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${project.title} repository (opens in new tab)`}
-                    >
-                      {project.repoLabel ?? 'Repo'} &#8599;
-                    </a>
-                  )}
-                  {project.repoUrl && project.liveUrl && (
-                    <span aria-hidden="true">/</span>
-                  )}
-                  {project.liveUrl && (
-                    <a
-                      class="inline-link"
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${project.title} live demo (opens in new tab)`}
-                    >
-                      Live &#8599;
-                    </a>
-                  )}
-                </div>
-              </div>
-              {project.image && (
-                <img
-                  class="project-preview"
-                  src={project.image}
-                  alt={project.imageAlt ?? ''}
-                  width={project.imageWidth ?? 1440}
-                  height={project.imageHeight ?? 900}
-                  loading="lazy"
-                  decoding="async"
-                />
-              )}
-              <h3 class="proj-title">
-                {project.title}
-                {isDev && project.status === 'pending' && (
-                  <span class="mono-badge">pending</span>
-                )}
-              </h3>
-              <p class="proj-summary text-muted">{project.summary}</p>
-              <ul class="cluster tech-chips" aria-label="Tech stack">
-                {project.tech.map((t) => (
-                  <li class="mono-badge">{t}</li>
-                ))}
-              </ul>
-            </article>
-          ))
-        }
-      </div>
-
-      {
-        OTHER_PROJECTS.length > 0 && (
-          <div class="other-projects">
-            <h3 class="sub-heading mono text-muted">
-              {OTHER_PROJECTS.length} Other Projects
-            </h3>
-            <div id="other-projects-list">
-              {OTHER_PROJECTS.map((project, idx) => (
-                <Disclosure
-                  title={project.title}
-                  badge={project.category}
-                  meta={project.period}
-                  extra={idx >= OTHER_INITIAL}
-                >
-                  <p class="other-summary">{project.summary}</p>
-                  {(project.repoUrl || project.liveUrl) && (
-                    <div class="proj-links mono">
-                      {project.repoUrl && (
-                        <a
-                          class="inline-link"
-                          href={project.repoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          GitHub &#8599;
-                        </a>
-                      )}
-                      {project.repoUrl && project.liveUrl && (
-                        <span aria-hidden="true">/</span>
-                      )}
-                      {project.liveUrl && (
-                        <a
-                          class="inline-link"
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Live &#8599;
-                        </a>
-                      )}
-                    </div>
-                  )}
-                  <ul class="bullet-list">
-                    {project.highlights
-                      .filter((h) => isDev || h.status === 'confirmed')
-                      .map((h) => (
-                        <li>
-                          {h.text}
-                          {isDev && h.status === 'pending' && (
-                            <span class="mono-badge">pending</span>
-                          )}
-                        </li>
-                      ))}
-                  </ul>
-                  <ul class="cluster tech-chips">
-                    {project.tech.map((t) => (
-                      <li class="mono-badge">{t}</li>
-                    ))}
-                  </ul>
-                </Disclosure>
-              ))}
-            </div>
-            <ListControls targetId="other-projects-list" extraCount={otherExtraCount} />
-          </div>
-        )
-      }
+      <ProjectsSwitcher />
     </div>
   </section>
 
-  <!-- 05 Competitions -->
   <section
-    id="competitions"
-    class="section deferred-section"
-    data-reveal
-    aria-labelledby="heading-competitions"
+    id="preparation"
+    class="section compact-section"
+    aria-labelledby="heading-preparation"
   >
-    <div class="container stack-lg">
-      <SectionHeader eyebrow="05" title="Competitions" headingId="heading-competitions" />
-
-      <div>
-        {
-          COMPETITIONS_LIST.map((comp) => (
-            <Disclosure title={comp.title} badge={comp.badge} meta={comp.year}>
-              <ul class="bullet-list">
-                {comp.details
-                  .filter((d) => isDev || d.status === 'confirmed')
-                  .map((d) => (
-                    <li>
-                      {d.text}
-                      {isDev && d.status === 'pending' && (
-                        <span class="mono-badge">pending</span>
-                      )}
-                    </li>
-                  ))}
-              </ul>
-              {comp.url && (
-                <p class="mono" style="margin: 6px 0 0; font-size: var(--text-mono)">
+    <div class="container">
+      <SectionHeader
+        eyebrow="05"
+        title="Competitive Programming & Education"
+        headingId="heading-preparation"
+      />
+      <div class="preparation-grid">
+        <article class="preparation-card" id="competitions" aria-labelledby="cp-heading">
+          <h3 id="cp-heading" class="preparation-title">Competitive Programming</h3>
+          <ul class="cp-rows">
+            {
+              visibleStats.map((stat) => (
+                <li>
                   <a
-                    class="inline-link"
-                    href={comp.url}
+                    class="cp-row"
+                    href={stat.url}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {comp.urlLabel ?? 'Verification'} &#8599;
+                    <span class="cp-platform">{stat.platform}</span>
+                    <span class="cp-rank mono text-muted">
+                      {stat.rank ?? stat.handle}
+                    </span>
+                    <span
+                      class="cp-rating mono"
+                      data-glyph-roll
+                      data-score={stat.rating ?? '—'}
+                      aria-label={`Rating ${stat.rating ?? 'not available'}${stat.status === 'pending' ? ', pending confirmation' : ''}`}
+                    >
+                      {stat.rating ?? '—'}
+                    </span>
+                    {stat.status === 'pending' && <span class="mono-badge">pending</span>}
+                    <span class="cp-arrow" aria-hidden="true">
+                      &#8599;
+                    </span>
                   </a>
-                </p>
-              )}
-            </Disclosure>
-          ))
-        }
-      </div>
-
-      <div class="stack-sm">
-        <div class="row-between">
-          <h3 class="sub-heading mono text-muted">Competitive programming</h3>
-          <span class="mono text-muted" style="font-size: var(--text-mono)">
-            Data refreshed {generatedStats.refreshedAt}
-          </span>
-        </div>
-        <div class="cp-strip">
-          {
-            cpStats
-              .filter((stat) => isDev || stat.status === 'confirmed')
-              .map((stat) => (
-                <a
-                  class="surface-card cp-card"
-                  href={stat.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${stat.platform} profile @${stat.handle} (opens in new tab)`}
-                >
-                  <div class="cp-head">
-                    <span class="cp-name">{stat.platform}</span>
-                    <div class="cluster">
-                      {isDev && !stat.verified && (
-                        <span class="mono-badge">unverified</span>
-                      )}
-                      <span class="mono-badge">@{stat.handle} &#8599;</span>
-                    </div>
-                  </div>
-                  <dl class="cp-metrics mono">
-                    <div>
-                      <dt>Rating</dt>
-                      <dd>{stat.rating ?? '—'}</dd>
-                    </div>
-                    <div>
-                      <dt>Max</dt>
-                      <dd>{stat.maxRating ?? '—'}</dd>
-                    </div>
-                    <div>
-                      <dt>Solved</dt>
-                      <dd>{stat.solved ?? '—'}</dd>
-                    </div>
-                  </dl>
-                </a>
-              ))
-          }
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 06 Education -->
-  <section
-    id="education"
-    class="section deferred-section"
-    data-reveal
-    aria-labelledby="heading-education"
-  >
-    <div class="container stack-md">
-      <SectionHeader eyebrow="06" title="Education" headingId="heading-education" />
-
-      <article class="surface-card stack-md">
-        <div class="edu-top">
-          <div class="edu-id">
-            <div class="edu-monogram mono" aria-hidden="true">
-              {UNIVERSITY_EDUCATION.monogram}
-            </div>
-            <div>
-              <h3 class="edu-inst">{UNIVERSITY_EDUCATION.institution}</h3>
-              <p class="text-muted edu-deg">{UNIVERSITY_EDUCATION.degree}</p>
-            </div>
-          </div>
-          <div class="edu-meta mono text-muted">
-            <span>{UNIVERSITY_EDUCATION.period}</span>
-            <span>{UNIVERSITY_EDUCATION.cgpa}</span>
-          </div>
-        </div>
-
-        <ul class="bullet-list">
-          {UNIVERSITY_EDUCATION.bullets.map((b) => <li>{b}</li>)}
-        </ul>
-
-        <section class="coursework" aria-labelledby="relevant-coursework-heading">
-          <header class="coursework-head">
-            <h3 id="relevant-coursework-heading">Relevant Coursework</h3>
-            <p>
-              Selected undergraduate coursework highlighting academic strengths in
-              computer science, mathematics, and artificial intelligence.
-            </p>
-          </header>
-          <ol class="coursework-list" aria-label="Course grades">
-            {
-              RELEVANT_COURSEWORK.map((item, index) => (
-                <li
-                  class="coursework-item"
-                  data-course-reveal
-                  style={`--course-order:${index}`}
-                >
-                  <span class="coursework-index mono" aria-hidden="true">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <span class="coursework-name">{item.course}</span>
-                  <span
-                    class:list={[
-                      'coursework-grade mono',
-                      item.grade === 'A+' && 'coursework-grade--top',
-                    ]}
-                    aria-label={`Grade ${item.grade}`}
-                  >
-                    {item.grade}
-                  </span>
                 </li>
               ))
             }
-          </ol>
-        </section>
-      </article>
+          </ul>
+          <div class="icpc-rows">
+            {
+              visibleCompetitions
+                .filter((item) => item.title.startsWith('ICPC'))
+                .map((item) => (
+                  <div class="icpc-row">
+                    <span>{item.title}</span>
+                    <span class="mono text-muted">{item.year}</span>
+                  </div>
+                ))
+            }
+          </div>
+        </article>
 
-      <div class="school-grid">
-        {
-          SCHOOL_EDUCATION.map((s) => (
-            <div class="surface-card school-card">
-              <div class="school-top">
-                <span class="school-name">{s.school}</span>
-                <span class="mono text-muted">{s.year}</span>
-              </div>
-              <div class="school-bot mono text-muted">
-                <span>{s.credential}</span>
-                <span>{s.score}</span>
-              </div>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- 07 Skills -->
-  <section
-    id="skills"
-    class="section deferred-section"
-    data-reveal
-    aria-labelledby="heading-skills"
-  >
-    <div class="container">
-      <SectionHeader eyebrow="07" title="Skills" headingId="heading-skills" />
-      <div class="skills-grid">
-        {
-          SKILL_GROUPS.map((group) => (
-            <div class="surface-card skill-block stack-sm">
-              <h3 class="skill-label mono text-muted">{group.label}</h3>
-              <ul class="cluster tech-chips">
-                {group.items.map((item) => (
-                  <li class="mono-badge">{item}</li>
-                ))}
-              </ul>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- 08 Writing (hidden in production when 0 published posts) -->
-  {
-    (publishedPosts.length > 0 || isDev) && (
-      <section
-        id="writing"
-        class="section deferred-section"
-        data-reveal
-        aria-labelledby="heading-writing"
-      >
-        <div class="container">
-          <SectionHeader
-            eyebrow="08"
-            title="Writing"
-            headingId="heading-writing"
-            actionLabel="All posts"
-            actionHref="/blog"
-          />
-          {publishedPosts.length > 0 ? (
-            <ul class="writing-list">
-              {publishedPosts.map((post) => (
-                <li class="writing-item">
-                  <a class="writing-link" href={`/blog/${post.id}`}>
-                    <span class="writing-title">{post.data.title}</span>
-                    <time
-                      class="writing-date mono text-muted"
-                      datetime={post.data.date.toISOString()}
-                    >
-                      {post.data.date.toISOString().slice(0, 10)}
-                    </time>
-                  </a>
-                </li>
-              ))}
+        <article
+          class="preparation-card education-card"
+          id="education"
+          aria-labelledby="education-heading"
+        >
+          <div class="education-topline">
+            <span class="education-monogram mono" aria-hidden="true"
+              >{UNIVERSITY_EDUCATION.monogram}</span
+            >
+            <span class="mono text-muted">{UNIVERSITY_EDUCATION.period}</span>
+          </div>
+          <h3 id="education-heading" class="preparation-title">
+            {UNIVERSITY_EDUCATION.institution}
+          </h3>
+          <p class="education-degree">{UNIVERSITY_EDUCATION.degree}</p>
+          <p class="education-cgpa mono">
+            CGPA <strong>8.74</strong>
+            <span>· up to 6th semester</span>
+          </p>
+          <details class="coursework-disclosure">
+            <summary>Relevant Coursework <span class="mono">14 courses</span></summary>
+            <ul class="coursework-compact">
+              {
+                RELEVANT_COURSEWORK.map((course) => (
+                  <li>
+                    <>
+                      <span>{course.course}</span>
+                      <span
+                        class:list={['mono', course.grade === 'A+' && 'course-grade-top']}
+                      >
+                        {course.grade}
+                      </span>
+                    </>
+                  </li>
+                ))
+              }
             </ul>
-          ) : (
-            <div class="todo-slot mono">
-              No published posts yet (hidden in production). See
-              src/content/blog/example-draft.mdx.
-            </div>
-          )}
-        </div>
-      </section>
-    )
-  }
+          </details>
+        </article>
+      </div>
+    </div>
+  </section>
 
-  <!-- Direction / Lab Teaser -->
+  <section id="skills" class="section compact-section" aria-labelledby="heading-skills">
+    <div class="container">
+      <SectionHeader eyebrow="06" title="Skills" headingId="heading-skills" />
+      <SkillsMarquee />
+    </div>
+  </section>
+
   <section
-    class="section deferred-section"
-    data-reveal
+    id="direction"
+    class="section compact-section"
     aria-labelledby="heading-direction"
   >
     <div class="container">
       <SectionHeader
-        eyebrow="Lab"
-        title="Direction & Interactive Lab"
+        eyebrow="07"
+        title="Direction & Writing"
         headingId="heading-direction"
-        actionLabel="Open /lab"
-        actionHref="/lab"
       />
-      <a class="surface-card lab-teaser" href="/lab">
-        <div class="stack-sm">
-          <strong>Interactive Experiments &rarr;</strong>
-          <p class="text-muted">
-            Explore Bayes&apos; rule (the 8.33% problem) on a 1,000-person grid and play
-            Nim against an optimal XOR bot.
+      <div
+        class:list={[
+          'direction-grid',
+          publishedPosts.length === 0 && 'direction-grid--solo',
+        ]}
+      >
+        <article class="direction-card" data-spotlight>
+          <span class="mono text-muted">CURRENT FOCUS</span>
+          <h3>Building useful systems with strong engineering and applied AI.</h3>
+          <p>
+            Interested in software engineering, backend systems, and practical machine
+            learning.
           </p>
-        </div>
-        <kbd class="kbd">l</kbd>
-      </a>
+          <a class="inline-link" href="/lab">Explore the Lab &#8599;</a>
+        </article>
+        {
+          publishedPosts.length > 0 && (
+            <article class="direction-card writing-card" data-spotlight>
+              <span class="mono text-muted">WRITING</span>
+              <ul class="writing-list">
+                {publishedPosts.slice(0, 2).map((post) => (
+                  <li>
+                    <a href={`/blog/${post.id}/`}>
+                      {post.data.title}
+                      <span aria-hidden="true"> &#8599;</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <a class="inline-link" href="/blog">
+                All writing &#8594;
+              </a>
+            </article>
+          )
+        }
+      </div>
     </div>
   </section>
 
-  <!-- 09 Contact -->
-  <section
-    id="contact"
-    class="section deferred-section"
-    data-reveal
-    aria-labelledby="heading-contact"
-  >
-    <div class="container stack-lg">
-      <SectionHeader eyebrow="09" title="Contact" headingId="heading-contact" />
+  <section id="contact" class="section compact-section" aria-labelledby="heading-contact">
+    <div class="container">
+      <SectionHeader eyebrow="08" title="Contact" headingId="heading-contact" />
       <div class="contact-layout">
         <ContactReceipt />
         <ul class="contact-list">
@@ -552,25 +282,27 @@ const [emailUser, emailDomain] = SITE.email.split('@');
               data-u={emailUser}
               data-d={emailDomain}
             >
-              <span>Click to reveal email</span>
-              <span aria-hidden="true">&#8599;</span>
+              <span>Click to reveal email</span><span aria-hidden="true">&#8599;</span>
             </button>
           </li>
           {
-            SOCIAL_LINKS.filter((l) => isDev || l.verified !== false).map((link) => (
-              <li>
-                <a
-                  class="contact-link mono"
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${link.label} (opens in new tab)`}
-                >
-                  <span>{link.label}</span>
-                  <span aria-hidden="true">&#8599;</span>
-                </a>
-              </li>
-            ))
+            SOCIAL_LINKS.filter((link) => isDev || link.verified !== false).map(
+              (link) => (
+                <li>
+                  <a
+                    class="contact-link mono"
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <>
+                      <span>{link.label}</span>
+                      <span aria-hidden="true">&#8599;</span>
+                    </>
+                  </a>
+                </li>
+              )
+            )
           }
         </ul>
       </div>
@@ -582,12 +314,12 @@ const [emailUser, emailDomain] = SITE.email.split('@');
   const emailBtn = document.querySelector<HTMLButtonElement>('[data-email-reveal]');
   if (emailBtn) {
     emailBtn.addEventListener('click', () => {
-      const addr = `${emailBtn.dataset.u}@${emailBtn.dataset.d}`;
-      const a = document.createElement('a');
-      a.className = 'contact-link mono';
-      a.href = `mailto:${addr}`;
-      a.textContent = `${addr} ↗`;
-      emailBtn.replaceWith(a);
+      const address = `${emailBtn.dataset.u}@${emailBtn.dataset.d}`;
+      const link = document.createElement('a');
+      link.className = 'contact-link mono';
+      link.href = `mailto:${address}`;
+      link.textContent = `${address} ↗`;
+      emailBtn.replaceWith(link);
     });
   }
 </script>
@@ -595,419 +327,241 @@ const [emailUser, emailDomain] = SITE.email.split('@');
 <style>
   .moments-section {
     padding-top: 56px;
-    padding-bottom: 48px;
+    padding-bottom: 42px;
   }
-
-  .deferred-section {
-    contain: layout style;
+  .compact-section {
+    padding-block: clamp(2.3rem, 5vh, 3.5rem);
   }
-
-  .item-loc {
-    font-size: var(--text-mono);
+  .experience-list {
+    display: grid;
+  }
+  .item-location {
     margin-bottom: var(--space-2);
+    font-size: var(--text-mono);
   }
-
   .bullet-list {
+    display: grid;
+    gap: var(--space-1);
     margin: 0;
     padding-left: var(--space-5);
-    display: grid;
-    gap: var(--space-1);
-    font-size: var(--text-sm);
-    color: var(--text);
-  }
-
-  .featured-stack {
-    display: grid;
-    gap: 0;
-  }
-
-  .proj-card {
-    display: grid;
-    gap: var(--space-3);
-    padding: var(--space-5) 0;
-    border: 0;
-    border-top: 1px solid var(--border);
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    transition: none;
-
-    &:last-child {
-      border-bottom: 1px solid var(--border);
-    }
-  }
-
-  .proj-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-  }
-
-  .proj-year,
-  .proj-links {
-    font-size: var(--text-mono);
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .proj-title {
-    font-size: var(--text-lg);
-  }
-
-  .proj-summary {
     font-size: var(--text-sm);
   }
 
-  .project-preview {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: 32rem;
-    object-fit: contain;
-    object-position: left center;
-    border: 1px solid var(--border);
-    background: var(--bg-subtle);
-  }
-
-  .tech-chips {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    padding-top: var(--space-1);
-  }
-
-  .sub-heading {
-    font-size: var(--text-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-bottom: var(--space-3);
-  }
-
-  .other-summary {
-    margin-bottom: var(--space-2);
-    color: var(--text);
-  }
-
-  .edu-top {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-4);
-  }
-
-  .edu-id {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-  }
-
-  .edu-monogram {
-    width: 2.5rem;
-    height: 2.5rem;
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    background-color: var(--bg-subtle);
-    font-size: var(--text-mono);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-  }
-
-  .edu-inst {
-    font-size: var(--text-base);
-    margin-bottom: 2px;
-  }
-
-  .edu-deg {
-    font-size: var(--text-sm);
-  }
-
-  .edu-meta {
-    display: grid;
-    justify-items: end;
-    gap: 2px;
-    font-size: var(--text-mono);
-  }
-
-  .coursework {
-    display: grid;
-    gap: var(--space-3);
-    padding-top: var(--space-2);
-  }
-
-  .coursework-head {
-    display: grid;
-    gap: var(--space-1);
-  }
-
-  .coursework-head h3 {
-    font-size: var(--text-base);
-    font-weight: 600;
-  }
-
-  .coursework-head p {
-    max-width: 62ch;
-    color: var(--text-secondary);
-    font-size: var(--text-sm);
-  }
-
-  .coursework-list {
+  .preparation-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--border);
-    border-left: 1px solid var(--border);
-  }
-
-  .coursework-item {
-    min-width: 0;
-    min-height: 3.65rem;
-    display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-2);
-    padding: 0.65rem 0.8rem;
-    border-right: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    opacity: 1;
-    transform: none;
-  }
-
-  .coursework-item[data-course-reveal='pending'] {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-
-  .coursework-item[data-course-reveal='done'] {
-    opacity: 1;
-    transform: translateY(0);
-    transition:
-      opacity 420ms ease,
-      transform 420ms cubic-bezier(0.2, 0.75, 0.25, 1);
-    transition-delay: calc(var(--course-order, 0) * 24ms);
-  }
-
-  .coursework-index {
-    color: var(--text-muted);
-    font-size: var(--text-mono);
-  }
-
-  .coursework-name {
-    font-size: var(--text-xs);
-    font-weight: 500;
-    overflow-wrap: anywhere;
-  }
-
-  .coursework-grade {
-    min-width: 2.35rem;
-    padding: 0.25rem 0.35rem;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-xs);
-    color: var(--text-secondary);
-    text-align: center;
-    font-size: var(--text-mono);
-  }
-
-  .coursework-grade--top {
-    color: var(--accent);
-    border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
-  }
-
-  @media (max-width: 600px) {
-    .coursework-list {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .coursework-item[data-course-reveal='pending'],
-    .coursework-item[data-course-reveal='done'] {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-  }
-
-  .school-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: var(--space-3);
-  }
-
-  .school-card {
-    padding: var(--space-4);
-    display: grid;
-    gap: var(--space-2);
-  }
-
-  .school-top,
-  .school-bot {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-2);
-    font-size: var(--text-xs);
-  }
-
-  .school-name {
-    font-size: var(--text-sm);
-    font-weight: 500;
-  }
-
-  .skills-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: var(--space-4);
   }
-
-  .skill-block {
-    padding: var(--space-4);
+  .preparation-card {
+    min-width: 0;
+    min-height: 18rem;
+    padding: clamp(1rem, 2.2vw, 1.6rem);
+    border: 1px solid var(--border);
   }
-
-  .skill-label {
-    font-size: var(--text-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-
-  .cp-strip {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: var(--space-3);
-  }
-
-  .cp-card {
-    padding: var(--space-4);
-    text-decoration: none;
-    display: grid;
-    gap: var(--space-3);
-  }
-
-  .cp-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-  }
-
-  .cp-name {
+  .preparation-title {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-base);
     font-weight: 600;
-    font-size: var(--text-sm);
   }
-
-  .cp-metrics {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-2);
-    margin: 0;
-    font-size: var(--text-mono);
-
-    & dt {
-      color: var(--text-secondary);
-      font-size: 10px;
-    }
-
-    & dd {
-      margin: 0;
-      font-weight: 600;
-      color: var(--text);
-    }
-  }
-
+  .cp-rows,
   .writing-list {
     list-style: none;
-    padding: 0;
     margin: 0;
+    padding: 0;
+  }
+  .cp-rows {
     border-top: 1px solid var(--border);
   }
+  .cp-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto 1rem;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 3rem;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+  }
+  .cp-platform {
+    font-weight: 550;
+    font-size: var(--text-sm);
+  }
+  .cp-rank,
+  .cp-rating {
+    font-size: 11px;
+  }
+  .cp-rating {
+    min-width: 3rem;
+    text-align: right;
+    color: var(--accent);
+    font-weight: 650;
+  }
+  .cp-arrow {
+    color: var(--text-secondary);
+  }
+  .icpc-rows {
+    display: grid;
+    gap: 0.25rem;
+    padding-top: 0.7rem;
+  }
+  .icpc-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 11px;
+  }
+  .education-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.8rem;
+    font-size: 10px;
+  }
+  .education-monogram {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--border-strong);
+    font-weight: 700;
+  }
+  .education-degree {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+  .education-cgpa {
+    margin-top: 0.65rem;
+    font-size: 11px;
+  }
+  .education-cgpa strong {
+    color: var(--text);
+    font-size: 1.2rem;
+  }
+  .education-cgpa span {
+    color: var(--text-secondary);
+  }
+  .coursework-disclosure {
+    margin-top: 0.8rem;
+    border-top: 1px solid var(--border);
+  }
+  .coursework-disclosure summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.8rem;
+    font-size: 12px;
+    font-weight: 550;
+    cursor: pointer;
+  }
+  .coursework-disclosure summary span {
+    color: var(--text-secondary);
+    font-size: 10px;
+    font-weight: 400;
+  }
+  .coursework-compact {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+  .coursework-compact li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.55rem 0.35rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+  }
+  .course-grade-top {
+    color: var(--accent);
+  }
 
-  .writing-item {
+  .direction-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  .direction-grid--solo {
+    grid-template-columns: 1fr;
+  }
+  .direction-card {
+    position: relative;
+    min-height: 13rem;
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 0.75rem;
+    padding: clamp(1rem, 2.3vw, 1.6rem);
+    border: 1px solid var(--border);
+  }
+  .direction-card > .mono {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  .direction-card h3 {
+    max-width: 35ch;
+    font-size: var(--text-base);
+    font-weight: 600;
+  }
+  .direction-card p {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+  .writing-list {
+    width: 100%;
+    border-top: 1px solid var(--border);
+  }
+  .writing-list li {
     border-bottom: 1px solid var(--border);
   }
-
-  .writing-link {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding-block: var(--space-4);
+  .writing-list a {
+    display: block;
+    padding-block: 0.75rem;
     text-decoration: none;
-
-    &:hover .writing-title {
-      color: var(--accent);
-    }
+    font-size: var(--text-sm);
   }
-
-  .writing-title {
-    font-weight: 500;
-  }
-
-  .writing-date {
-    font-size: var(--text-mono);
-    white-space: nowrap;
-  }
-
   .contact-layout {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: var(--space-8);
+    gap: var(--space-6);
   }
-
   .contact-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3) var(--space-6);
+    gap: var(--space-3) var(--space-5);
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
-
   :global(.contact-link) {
     display: inline-flex;
     align-items: center;
     gap: 0.25em;
+    border-bottom: 1px dotted var(--border-strong);
     font-size: var(--text-sm);
     text-decoration: none;
-    border-bottom: 1px dotted var(--border-strong);
+  }
+  :global(.contact-link:hover) {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
 
-    &:hover {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
+  @media (max-width: 799px) {
+    .preparation-grid,
+    .direction-grid {
+      grid-template-columns: 1fr;
+    }
+    .preparation-card {
+      min-height: auto;
     }
   }
-
-  .lab-teaser {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    text-decoration: none;
-
-    &:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent);
-    }
-  }
-
-  .row-between {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-2);
-  }
-
-  @media (max-width: 600px) {
-    .edu-meta {
-      justify-items: start;
+  @media (prefers-reduced-motion: reduce) {
+    .cp-rating {
+      transition: none;
     }
   }
 </style>

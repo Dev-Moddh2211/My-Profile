@@ -7,6 +7,7 @@ import '@/styles/global.css';
 import AnnouncementBar from '@/components/layout/AnnouncementBar.astro';
 import PeelCorner from '@/components/layout/PeelCorner.astro';
 import Header from '@/components/navigation/Header.astro';
+import CommandPalette from '@/components/navigation/CommandPalette.astro';
 import Footer from '@/components/layout/Footer.astro';
 import { SITE, SOCIAL_LINKS } from '@/data/site';
 
@@ -158,6 +159,7 @@ const profilePageJsonLd = isHome
           if (localStorage.getItem('motion') === 'reduced') {
             document.documentElement.dataset.motion = 'reduced';
           }
+          document.documentElement.dataset.js = '1';
           const url = new URL(window.location.href);
           if (url.searchParams.has('s')) {
             url.searchParams.delete('s');
@@ -170,10 +172,12 @@ const profilePageJsonLd = isHome
     </script>
   </head>
   <body>
+    <div class="scroll-progress" aria-hidden="true"></div>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <AnnouncementBar />
     <PeelCorner />
     <Header />
+    <CommandPalette />
     <main id="main-content" tabindex="-1">
       <slot />
     </main>

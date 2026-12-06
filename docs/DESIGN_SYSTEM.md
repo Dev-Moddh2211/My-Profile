@@ -45,3 +45,12 @@ Editorial, minimal, sophisticated, technical, and high-contrast. A narrow `640px
 - **Durations**: `120ms` (`fast`), `200ms` (`base`), `320ms` (`slow`), `600ms` (`draw`).
 - **Easings**: `--ease-standard`, `--ease-out-expo`, `--ease-spring` (`linear(...)`).
 - **Rules**: Animate only `transform` and `opacity` (plus `clip-path` on the View Transition theme reveal). Respect `prefers-reduced-motion` and `[data-motion="reduced"]`.
+
+## Effects
+
+- Keep effects restrained and attached to useful interactions: project selection, search, focus feedback, and image navigation.
+- Load the command palette and project switcher only when invoked or near the viewport; load secondary effects during idle time.
+- Use CSS scroll timelines only when supported. Unsupported browsers get a hidden progress line.
+- Keep project previews static without JavaScript; preserve links and readable content when scripting is disabled.
+- Pause scroll-driven image movement offscreen and honor both reduced-motion controls.
+- Avoid animation that changes layout dimensions. Use explicit image sizes and transition `transform` or `opacity` only.

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "prebuild": "node scripts/pixelate.mjs && node scripts/make-cork.mjs && node scripts/fetch-stats.mjs && node scripts/generate-og.mjs",
+    "prebuild": "node scripts/pixelate.mjs && node scripts/make-cork.mjs && node scripts/fetch-stats.mjs && node scripts/generate-og.mjs && node scripts/prepare-project-previews.mjs",
     "build": "astro build",
     "postbuild": "node scripts/generate-csp.mjs",
     "preview": "astro preview",

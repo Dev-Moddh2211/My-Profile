@@ -1,0 +1,193 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import { PROJECTS } from '@/data/projects';
+
+export function getStaticPaths() {
+  return PROJECTS.filter((project) => project.status === 'confirmed').map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const isDev = import.meta.env.DEV;
+const highlights = project.highlights.filter(
+  (item) => isDev || item.status === 'confirmed'
+);
+const metrics = project.metrics.filter((item) => isDev || item.status === 'confirmed');
+---
+
+<BaseLayout title={`${project.title} — Case Study`} description={project.oneLiner}>
+  <article class="section case-study">
+    <div class="container case-study-content">
+      <a href="/projects" class="mono case-back">&#8592; All projects</a>
+      <header class="case-head">
+        <span class="mono text-muted">{project.kind} · {project.year}</span>
+        <h1 style={`view-transition-name: project-title-${project.slug}`}>
+          {project.title}
+        </h1>
+        <p>{project.oneLiner}</p>
+      </header>
+      {
+        project.preview && (
+          <picture
+            class="case-preview"
+            style={`view-transition-name: project-image-${project.slug}`}
+          >
+            <source srcset={project.preview.image} type="image/avif" />
+            <img
+              src={project.preview.fallback}
+              alt={project.preview.alt}
+              width="960"
+              height="600"
+              loading="eager"
+              decoding="async"
+              fetchpriority="high"
+            />
+          </picture>
+        )
+      }
+      <div class="case-columns">
+        <section aria-labelledby="case-overview">
+          <h2 id="case-overview">Overview</h2><p>{project.summary}</p>
+        </section>
+        <section aria-labelledby="case-stack">
+          <h2 id="case-stack">Stack</h2><ul class="case-stack">
+            {project.stack.map((item) => <li class="mono-badge">{item}</li>)}
+          </ul>
+        </section>
+      </div>
+      {
+        metrics.length > 0 && (
+          <ul class="case-metrics" aria-label="Confirmed project metrics">
+            {metrics.map((metric) => (
+              <li class="mono-badge">{metric.label}</li>
+            ))}
+          </ul>
+        )
+      }
+      <section class="case-highlights" aria-labelledby="case-highlights-heading">
+        <SectionHeader
+          eyebrow="Details"
+          title="Implementation"
+          headingId="case-highlights-heading"
+        />
+        <ul class="case-bullets">{highlights.map((item) => <li>{item.text}</li>)}</ul>
+      </section>
+      <nav class="case-links mono" aria-label="Project links">
+        {
+          project.links.repo && (
+            <a href={project.links.repo} target="_blank" rel="noopener noreferrer">
+              Repo &#8599;
+            </a>
+          )
+        }
+        {
+          project.links.live && (
+            <a href={project.links.live} target="_blank" rel="noopener noreferrer">
+              Live &#8599;
+            </a>
+          )
+        }
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .case-study-content {
+    display: grid;
+    gap: var(--space-6);
+    padding-top: var(--space-4);
+  }
+  .case-back,
+  .case-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 11px;
+  }
+  .case-head {
+    display: grid;
+    gap: 0.75rem;
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--border);
+  }
+  .case-head h1 {
+    max-width: 24ch;
+    font-size: var(--text-h1);
+    letter-spacing: -0.035em;
+  }
+  .case-head p {
+    color: var(--text-secondary);
+    font-size: var(--text-base);
+  }
+  .case-preview {
+    display: block;
+    width: 100%;
+    max-width: 960px;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--border);
+  }
+  .case-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .case-columns {
+    display: grid;
+    grid-template-columns: 1.4fr 0.6fr;
+    gap: var(--space-6);
+  }
+  .case-columns section {
+    display: grid;
+    align-content: start;
+    gap: 0.7rem;
+  }
+  .case-columns h2 {
+    font-size: var(--text-base);
+  }
+  .case-columns p {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+  .case-stack,
+  .case-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .case-highlights {
+    margin-top: var(--space-4);
+  }
+  .case-bullets {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: var(--text-sm);
+  }
+  .case-links {
+    display: flex;
+    gap: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 640px) {
+    .case-columns {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(::view-transition-group(*)),
+    :global(::view-transition-old(*)),
+    :global(::view-transition-new(*)) {
+      animation: none !important;
+    }
+  }
+</style>

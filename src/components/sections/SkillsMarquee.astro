@@ -1,0 +1,89 @@
+---
+import { SKILL_GROUPS } from '@/data/skills';
+
+const skills = Array.from(new Set(SKILL_GROUPS.flatMap((group) => group.items)));
+const rows = [
+  skills.slice(0, Math.ceil(skills.length / 2)),
+  skills.slice(Math.ceil(skills.length / 2)),
+];
+---
+
+<div class="skills-marquee">
+  {
+    rows.map((row, rowIndex) => (
+      <div class:list={['marquee-row', rowIndex === 1 && 'marquee-row--reverse']}>
+        <ul class="marquee-track" aria-label={`Technical skills row ${rowIndex + 1}`}>
+          {row.map((skill) => (
+            <li class="mono-badge">{skill}</li>
+          ))}
+          {row.map((skill) => (
+            <li class="mono-badge" aria-hidden="true" data-duplicate>
+              {skill}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .skills-marquee {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .marquee-row {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .marquee-track {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    width: max-content;
+    list-style: none;
+    margin: 0;
+    padding: 0.1rem;
+  }
+
+  .marquee-track [data-duplicate] {
+    display: none;
+  }
+
+  :global(html[data-motion-ready='true']) .marquee-track {
+    flex-wrap: nowrap;
+    animation: skill-marquee 60s linear infinite;
+  }
+
+  :global(html[data-motion-ready='true']) .marquee-track [data-duplicate] {
+    display: inline-flex;
+  }
+
+  :global(html[data-motion-ready='true']) .marquee-row--reverse .marquee-track {
+    animation-direction: reverse;
+  }
+
+  .marquee-row:hover .marquee-track,
+  .marquee-track:focus-within {
+    animation-play-state: paused;
+  }
+
+  @keyframes skill-marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      flex-wrap: wrap !important;
+      animation: none !important;
+    }
+
+    .marquee-track [data-duplicate] {
+      display: none !important;
+    }
+  }
+</style>

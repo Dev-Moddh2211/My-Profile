@@ -83,6 +83,13 @@ function isActive(href: string): boolean {
     <div class="utility-pill">
       <button
         type="button"
+        class="command-hint mono"
+        data-command-trigger
+        aria-label="Open command palette"
+        title="Command palette (⌘K)">⌘K</button
+      >
+      <button
+        type="button"
         class="utility-btn"
         data-theme-toggle
         aria-label="Switch to dark theme"
@@ -320,9 +327,17 @@ function isActive(href: string): boolean {
     .pill-nav,
     .mobile-pill,
     .utility-pill {
-      background-color: var(--bg-translucent);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background-color: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+    }
+  }
+
+  @supports not (background: color-mix(in srgb, var(--bg) 82%, transparent)) {
+    .pill-nav,
+    .mobile-pill,
+    .utility-pill {
+      background-color: var(--bg-elevated);
     }
   }
 
@@ -415,6 +430,35 @@ function isActive(href: string): boolean {
     }
   }
 
+  .command-hint {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    padding: 0.25rem;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 10px;
+  }
+
+  @media (min-width: 1000px) {
+    .command-hint {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 999px) {
+    .command-hint {
+      font-size: 0;
+    }
+    .command-hint::before {
+      content: '⌕';
+      font-size: 14px;
+    }
+  }
+
   :global([data-theme='light']) .icon-sun,
   :global(:root:not([data-theme='dark'])) .icon-sun {
     display: none;
@@ -427,6 +471,7 @@ function isActive(href: string): boolean {
   .native-popover {
     margin: auto;
     padding: var(--space-4);
+    pointer-events: auto;
     background-color: var(--bg-elevated);
     color: var(--text);
     border: 1px solid var(--border-strong);

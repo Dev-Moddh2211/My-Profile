@@ -1,9 +1,10 @@
 import { subscribeSettings } from './settings';
 import { playSound } from './sound';
+import cpStats from '../data/cp-stats.json';
 
 const ITEMS = [
-  'Specialist · Codeforces 1598',
-  '3★ · CodeChef 1776',
+  `${cpStats[0].rank} · Codeforces ${cpStats[0].maxRating}`,
+  `3★ · CodeChef ${cpStats[1].rating}${cpStats[1].status === 'pending' ? ' · pending' : ''}`,
   'ICPC Amritapuri Regionalist',
   'CGPA 8.74 · IIIT Sonepat',
 ];

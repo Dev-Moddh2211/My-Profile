@@ -46,6 +46,8 @@ const optimized = await Promise.all(
         <div
           class="moments-board"
           data-moments-board
+          data-spotlight
+          data-cursor-label="Drag"
           style={`background-image:url(${corkTile.src});`}
           tabindex="0"
           role="region"
@@ -95,6 +97,7 @@ const optimized = await Promise.all(
                 <button
                   type="button"
                   class="board-card"
+                  data-cursor-label="View"
                   data-idx={idx}
                   data-bx={p.boardX}
                   data-by={p.boardY}

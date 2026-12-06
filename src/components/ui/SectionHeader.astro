@@ -17,7 +17,7 @@ const { eyebrow, title, actionLabel, actionHref, headingId } = Astro.props;
   </div>
   {
     actionLabel && actionHref && (
-      <a class="section-action" href={actionHref}>
+      <a class="section-action" href={actionHref} data-magnetic>
         {actionLabel} &rarr;
       </a>
     )

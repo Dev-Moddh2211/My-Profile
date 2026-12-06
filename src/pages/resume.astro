@@ -6,8 +6,10 @@ import { PROJECTS } from '@/data/projects';
 import { SCHOOL_EDUCATION, UNIVERSITY_EDUCATION } from '@/data/education';
 import { SKILL_GROUPS } from '@/data/skills';
 import { COMPETITIONS_LIST } from '@/data/competitions';
+import cpStats from '@/data/cp-stats.json';
 
 const isDev = import.meta.env.DEV;
+const visibleCpStats = cpStats.filter((stat) => isDev || stat.verified);
 ---
 
 <BaseLayout title="Résumé" description={`Résumé of ${SITE.name} — ${SITE.role}.`}>
@@ -171,6 +173,29 @@ const isDev = import.meta.env.DEV;
                     <li>{h.text}</li>
                   ))}
               </ul>
+            </div>
+          ))
+        }
+      </section>
+
+      <section class="resume-sec stack-sm">
+        <h2 class="resume-h2 mono">Competitive Programming</h2>
+        {
+          visibleCpStats.map((stat) => (
+            <div class="row-between">
+              <span>
+                <strong>
+                  <a href={stat.url} target="_blank" rel="noopener noreferrer">
+                    {stat.platform}
+                  </a>
+                </strong>{' '}
+                — {stat.rank ?? stat.handle}{' '}
+                {stat.rating === null ? 'rating unavailable' : `rating ${stat.rating}`}
+                {stat.status === 'pending' && <span class="mono-badge">pending</span>}
+              </span>
+              <span class="mono text-muted">
+                {stat.maxRating ? `max ${stat.maxRating}` : ''}
+              </span>
             </div>
           ))
         }

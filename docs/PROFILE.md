@@ -40,9 +40,9 @@ I'm an Information Technology undergraduate at IIIT Sonepat, interested in build
 
 ## 3. Competitive Programming
 
-- Codeforces: Specialist, rating 1591 [CONFIRM handle]
-- CodeChef: 3-star, rating 1751
-- LeetCode: Dev2211
+- Codeforces: Specialist, current rating 1563, max rating 1598 [handle Dev2211]
+- CodeChef: 3-star, rating 1751 [PENDING: reconfirm current rating before presenting as verified]
+- LeetCode: Dev2211 [PENDING: handle/profile not verified]
 - ICPC Asia West, Amritapuri Regional 2025: Regionalist, representing IIIT Sonepat, team name "Stack Overflow", ranked 177th [CONFIRM wording: 2,248 teams online round vs regional].
 - ICPC 2026: qualified for Asia West Kanpur regional (December 2026) [CONFIRM ok to publish].
 

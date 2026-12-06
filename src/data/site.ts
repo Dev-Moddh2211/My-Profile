@@ -88,9 +88,8 @@ export const HOME_SECTIONS = [
   { id: 'moments', eyebrow: '02', title: 'Moments' },
   { id: 'experience', eyebrow: '03', title: 'Experience' },
   { id: 'projects', eyebrow: '04', title: 'Projects' },
-  { id: 'competitions', eyebrow: '05', title: 'Competitions' },
-  { id: 'education', eyebrow: '06', title: 'Education' },
-  { id: 'skills', eyebrow: '07', title: 'Skills' },
-  { id: 'writing', eyebrow: '08', title: 'Writing' },
-  { id: 'contact', eyebrow: '09', title: 'Contact' },
+  { id: 'preparation', eyebrow: '05', title: 'Preparation' },
+  { id: 'skills', eyebrow: '06', title: 'Skills' },
+  { id: 'direction', eyebrow: '07', title: 'Direction & Writing' },
+  { id: 'contact', eyebrow: '08', title: 'Contact' },
 ] as const;

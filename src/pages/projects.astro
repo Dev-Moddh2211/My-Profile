@@ -1,12 +1,18 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import SectionHeader from '@/components/ui/SectionHeader.astro';
-import { PROJECT_CATEGORIES, PROJECTS } from '@/data/projects';
+import { PROJECTS } from '@/data/projects';
 
-function slugify(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-}
 const isDev = import.meta.env.DEV;
+const visibleProjects = PROJECTS.filter(
+  (project) => isDev || project.status === 'confirmed'
+);
+const kinds = ['AI/RAG', 'ML', 'Systems', 'Full-Stack'] as const;
+function categoryId(kind: string): string {
+  return kind
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
 ---
 
 <BaseLayout
@@ -14,8 +20,8 @@ const isDev = import.meta.env.DEV;
   description="Selected software engineering, AI/ML, and full-stack projects by Dev Ashishkumar Moddh."
 >
   <section class="section">
-    <div class="container stack-lg filter-scope">
-      <header class="page-head stack-sm">
+    <div class="container projects-page">
+      <header class="projects-intro">
         <span class="mono text-muted">Index / Projects</span>
         <h1>Projects</h1>
         <p class="text-muted">
@@ -23,244 +29,294 @@ const isDev = import.meta.env.DEV;
         </p>
       </header>
 
-      <!-- CSS :has() + radio inputs tag filter (zero JS) -->
-      <fieldset class="filter-bar">
-        <legend class="sr-only">Filter projects by category</legend>
-        <input
-          type="radio"
-          name="proj-cat"
-          id="cat-all"
-          value="all"
-          class="sr-only filter-radio"
-          checked
-        />
-        <label for="cat-all" class="filter-chip mono">All ({PROJECTS.length})</label>
-
-        {
-          PROJECT_CATEGORIES.map((cat) => {
-            const slug = slugify(cat);
-            const count = PROJECTS.filter((p) => p.category === cat).length;
-            return (
+      <div class="filter-scope">
+        <fieldset class="filter-bar">
+          <legend class="sr-only">Filter projects by category</legend>
+          <input
+            type="radio"
+            name="project-kind"
+            id="filter-all"
+            checked
+            class="sr-only"
+          />
+          <label for="filter-all" class="filter-chip mono"
+            >All ({visibleProjects.length})</label
+          >
+          {
+            kinds.map((kind) => (
               <>
                 <input
                   type="radio"
-                  name="proj-cat"
-                  id={`cat-${slug}`}
-                  value={slug}
-                  class="sr-only filter-radio"
+                  name="project-kind"
+                  id={`filter-${categoryId(kind)}`}
+                  class="sr-only"
                 />
-                <label for={`cat-${slug}`} class="filter-chip mono">
-                  {cat} ({count})
+                <label for={`filter-${categoryId(kind)}`} class="filter-chip mono">
+                  {kind}
                 </label>
               </>
-            );
-          })
-        }
-      </fieldset>
+            ))
+          }
+        </fieldset>
 
-      <SectionHeader eyebrow="01" title={`All Projects (${PROJECTS.length})`} />
-
-      <div class="projects-stack">
-        {
-          PROJECTS.map((project) => {
-            const catSlug = slugify(project.category);
-            return (
-              <article class="project-card" data-category={catSlug}>
-                <div class="project-top">
-                  <div class="cluster">
-                    <span class="mono text-muted project-year">{project.period}</span>
-                    {project.featured && (
-                      <span class="mono-badge mono-badge--accent">Featured</span>
-                    )}
-                    <span class="mono-badge">{project.category}</span>
-                  </div>
-                  <div class="project-links mono">
-                    {project.repoUrl && (
+        <div class="project-grid">
+          {
+            visibleProjects.map((project) => {
+              const metrics = project.metrics
+                .filter((metric) => isDev || metric.status === 'confirmed')
+                .slice(0, 3);
+              return (
+                <article
+                  class="project-card"
+                  data-kind={categoryId(project.kind)}
+                  data-spotlight
+                  data-cursor-label="Open"
+                >
+                  <a
+                    class="project-card-main"
+                    href={project.links.caseStudy}
+                    aria-label={`Open ${project.title} case study`}
+                  >
+                    <div
+                      class="project-thumb"
+                      style={
+                        project.preview
+                          ? `--project-lqip:url('${project.preview.lqip}')`
+                          : undefined
+                      }
+                    >
+                      {project.preview ? (
+                        <picture>
+                          <source srcset={project.preview.image} type="image/avif" />
+                          <img
+                            src={project.preview.fallback}
+                            alt={project.preview.alt}
+                            width="960"
+                            height="600"
+                            loading="lazy"
+                            decoding="async"
+                            data-fade-image
+                          />
+                        </picture>
+                      ) : (
+                        <div class="project-thumb-empty">
+                          <span class="mono">{project.kind}</span>
+                          <strong>{project.title}</strong>
+                        </div>
+                      )}
+                    </div>
+                    <div class="project-card-heading">
+                      <h2 style={`view-transition-name: project-title-${project.slug}`}>
+                        {project.title}
+                      </h2>
+                      <span class="project-open mono" aria-hidden="true">
+                        Open &#8599;
+                      </span>
+                    </div>
+                    <p>{project.oneLiner}</p>
+                  </a>
+                  {metrics.length > 0 && (
+                    <ul class="project-metrics" aria-label="Project metrics">
+                      {metrics.map((metric) => (
+                        <li class="mono-badge">{metric.label}</li>
+                      ))}
+                    </ul>
+                  )}
+                  <div class="project-card-links mono">
+                    {project.links.repo && (
                       <a
-                        class="inline-link"
-                        href={project.repoUrl}
+                        href={project.links.repo}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`${project.title} repository (opens in new tab)`}
                       >
-                        {project.repoLabel ?? 'Repo'} &#8599;
+                        Repo &#8599;
                       </a>
                     )}
-                    {project.repoUrl && project.liveUrl && (
-                      <span aria-hidden="true">/</span>
-                    )}
-                    {project.liveUrl && (
+                    {project.links.live && (
                       <a
-                        class="inline-link"
-                        href={project.liveUrl}
+                        href={project.links.live}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`${project.title} live demo (opens in new tab)`}
                       >
                         Live &#8599;
                       </a>
                     )}
-                    {!project.repoUrl && !project.liveUrl && (
-                      <span class="text-muted">Links pending</span>
-                    )}
                   </div>
-                </div>
-
-                {project.image && (
-                  <img
-                    class="project-preview"
-                    src={project.image}
-                    alt={project.imageAlt ?? ''}
-                    width={project.imageWidth ?? 1440}
-                    height={project.imageHeight ?? 900}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                )}
-                <h2 class="project-title">{project.title}</h2>
-                <p class="project-summary">{project.summary}</p>
-
-                <ul class="project-highlights">
-                  {project.highlights
-                    .filter((h) => isDev || h.status === 'confirmed')
-                    .map((item) => (
-                      <li>
-                        {item.text}
-                        {isDev && item.status === 'pending' && (
-                          <span class="mono-badge">pending</span>
-                        )}
-                      </li>
-                    ))}
-                </ul>
-
-                <ul class="cluster tech-list" aria-label="Technologies used">
-                  {project.tech.map((t) => (
-                    <li class="mono-badge">{t}</li>
-                  ))}
-                </ul>
-              </article>
-            );
-          })
-        }
+                </article>
+              );
+            })
+          }
+        </div>
       </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .page-head {
-    padding-top: var(--space-6);
+  .projects-page {
+    display: grid;
+    gap: var(--space-6);
+    padding-top: var(--space-4);
   }
-
-  .filter-bar {
-    border: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
+  .projects-intro {
+    display: grid;
     gap: var(--space-2);
   }
-
+  .projects-intro h1 {
+    font-size: var(--text-h1);
+  }
+  .projects-intro p {
+    font-size: var(--text-sm);
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    border: 0;
+  }
   .filter-chip {
-    padding: 0.3rem 0.7rem;
-    border-radius: var(--radius-full);
+    padding: 0.4rem 0.65rem;
     border: 1px solid var(--border);
-    background-color: var(--bg-subtle);
-    font-size: var(--text-xs);
     color: var(--text-secondary);
     cursor: pointer;
-    transition:
-      color var(--duration-fast) var(--ease-standard),
-      background-color var(--duration-fast) var(--ease-standard),
-      border-color var(--duration-fast) var(--ease-standard);
-
-    &:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
+    font-size: 10px;
   }
-
-  .filter-radio:checked + .filter-chip {
-    background-color: var(--bg-elevated);
+  .filter-chip:hover {
     color: var(--text);
     border-color: var(--border-strong);
-    box-shadow: var(--shadow-sm);
   }
-
-  .filter-radio:focus-visible + .filter-chip {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  /* Pure CSS :has() category filtering */
-  .filter-scope:has(#cat-ai-rag:checked) .project-card:not([data-category='ai-rag']),
-  .filter-scope:has(#cat-systems:checked) .project-card:not([data-category='systems']),
-  .filter-scope:has(#cat-ml:checked) .project-card:not([data-category='ml']),
-  .filter-scope:has(#cat-full-stack:checked)
-    .project-card:not([data-category='full-stack']) {
-    display: none;
-  }
-
-  .projects-stack {
-    display: grid;
-    border-top: 1px solid var(--border);
-  }
-
-  .project-card {
-    display: grid;
-    gap: var(--space-3);
-    padding: var(--space-5) 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .project-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-  }
-
-  .project-year,
-  .project-links {
-    font-size: var(--text-xs);
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .project-title {
-    font-size: var(--text-lg);
-  }
-
-  .project-preview {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: 38rem;
-    object-fit: contain;
-    object-position: left center;
-    border: 1px solid var(--border);
+  #filter-all:checked + label,
+  #filter-ai-rag:checked + label,
+  #filter-ml:checked + label,
+  #filter-systems:checked + label,
+  #filter-full-stack:checked + label {
+    color: var(--text);
+    border-color: var(--border-strong);
     background: var(--bg-subtle);
   }
-
-  .project-summary {
-    font-size: var(--text-sm);
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+  .project-card {
+    position: relative;
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: 0.7rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .project-card-main {
+    display: grid;
+    gap: 0.65rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .project-thumb {
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--border);
+    background: var(--project-lqip, var(--bg-subtle)) center/cover;
+  }
+  .project-thumb picture,
+  .project-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .project-thumb img {
+    object-fit: cover;
+    opacity: 1;
+    transition: opacity 400ms ease;
+  }
+  .project-thumb img.is-loaded {
+    opacity: 1;
+  }
+  :global(html[data-js='1']) .project-thumb img[data-fade-image]:not(.is-loaded) {
+    opacity: 0;
+  }
+  .project-thumb-empty {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 1rem;
     color: var(--text-secondary);
   }
-
-  .project-highlights {
-    margin: 0;
-    padding-left: var(--space-5);
-    display: grid;
-    gap: var(--space-1);
+  .project-thumb-empty strong {
+    color: var(--text);
+    font-size: 1.1rem;
+  }
+  .project-card-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+  .project-card-heading h2 {
+    font-size: var(--text-base);
+    font-weight: 600;
+  }
+  .project-open {
+    opacity: 0;
+    color: var(--accent);
+    font-size: 10px;
+    transition: opacity 150ms ease;
+  }
+  .project-card:hover .project-open,
+  .project-card:focus-within .project-open {
+    opacity: 1;
+  }
+  .project-card-main > p {
+    color: var(--text-secondary);
     font-size: var(--text-sm);
   }
-
-  .tech-list {
+  .project-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
     list-style: none;
-    padding: 0;
     margin: 0;
-    padding-top: var(--space-2);
+    padding: 0;
+  }
+  .project-metrics .mono-badge {
+    font-size: 9px;
+  }
+  .project-card-links {
+    display: flex;
+    gap: 0.8rem;
+    font-size: 10px;
+  }
+  .project-card-links a {
+    text-decoration: none;
+  }
+  .filter-scope:has(#filter-ai-rag:checked) .project-card:not([data-kind='ai-rag']),
+  .filter-scope:has(#filter-ml:checked) .project-card:not([data-kind='ml']),
+  .filter-scope:has(#filter-systems:checked) .project-card:not([data-kind='systems']),
+  .filter-scope:has(#filter-full-stack:checked)
+    .project-card:not([data-kind='full-stack']) {
+    display: none;
+  }
+  :global([data-motion-ready='true']) .project-card {
+    --spot-opacity: 0;
+  }
+  @media (max-width: 639px) {
+    .project-grid {
+      grid-template-columns: 1fr;
+    }
+    .projects-page {
+      padding-top: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .project-open,
+    .project-thumb img {
+      transition: none;
+    }
   }
 </style>

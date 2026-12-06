@@ -1,0 +1,14 @@
+{
+  "code-arena": {
+    "image": "/images/projects/code-arena.avif",
+    "fallback": "/images/projects/code-arena.webp",
+    "lqip": "data:image/webp;base64,UklGRioAAABXRUJQVlA4IB4AAABQAQCdASoQAAoABYBsJZwABAAAAP7wxxuyTbUIAAA=",
+    "aspectRatio": "16 / 10"
+  },
+  "mutual-fund-intelligence": {
+    "image": "/images/projects/mutual-fund-intelligence.avif",
+    "fallback": "/images/projects/mutual-fund-intelligence.webp",
+    "lqip": "data:image/webp;base64,UklGRiwAAABXRUJQVlA4ICAAAABQAQCdASoQAAoABABsJZwABAAAAP7wnqnpbGI3AQAAAA==",
+    "aspectRatio": "16 / 10"
+  }
+}
