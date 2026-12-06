@@ -1,48 +1,19 @@
-import { getSettings } from './settings';
-
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789/·';
 
 export function initHeroSequence(): void {
   const hero = document.querySelector<HTMLElement>('.hero');
   if (!hero) return;
 
-  const navEntry = performance.getEntriesByType?.('navigation')?.[0] as
-    PerformanceNavigationTiming | undefined;
-  const isBackForward = navEntry?.type === 'back_forward';
-
-  let alreadyPlayed = false;
-  try {
-    alreadyPlayed = sessionStorage.getItem('hero-played') === '1';
-  } catch {
-    alreadyPlayed = false;
-  }
-
-  if (getSettings().reducedEffects || isBackForward || alreadyPlayed) {
-    hero.classList.add('hero-anim-play');
-    document.documentElement.dataset.heroReady = '1';
-    return;
-  }
-
-  try {
-    sessionStorage.setItem('hero-played', '1');
-  } catch {
-    // Ignore storage errors
-  }
-
-  hero.classList.add('hero-anim-pending');
-
-  window.setTimeout(() => {
-    document.documentElement.dataset.heroReady = '1';
-  }, 650);
+  if (document.documentElement.dataset.intro !== 'play') return;
 
   // 2. Role glyph scramble (600ms left-to-right)
   const roleEl = hero.querySelector<HTMLElement>('[data-role-scramble]');
-  if (roleEl) {
+  if (roleEl && !window.matchMedia('(max-width: 560px)').matches) {
     const final = roleEl.textContent ?? '';
-    roleEl.style.display = 'inline-block';
-    roleEl.style.minWidth = `${roleEl.getBoundingClientRect().width.toFixed(0)}px`;
-    const start = performance.now();
-    const dur = 600;
+    const speed =
+      Number.parseFloat(document.documentElement.dataset.introSpeed ?? '1') || 1;
+    const start = performance.now() + 200 * speed;
+    const dur = 600 * speed;
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / dur);
       const locked = Math.floor(t * final.length);
@@ -56,12 +27,6 @@ export function initHeroSequence(): void {
       if (t < 1) requestAnimationFrame(step);
       else roleEl.textContent = final;
     };
-    requestAnimationFrame(step);
+    window.setTimeout(() => requestAnimationFrame(step), 200 * speed);
   }
-
-  // 3. Staggered highlights
-  requestAnimationFrame(() => {
-    hero.classList.remove('hero-anim-pending');
-    hero.classList.add('hero-anim-play');
-  });
 }

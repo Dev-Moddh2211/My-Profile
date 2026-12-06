@@ -1,0 +1,327 @@
+---
+import { FAN_PHOTOS } from '@/data/fan';
+---
+
+<div class="photo-fan" data-photo-fan aria-label="Moments" role="group">
+  {
+    FAN_PHOTOS.map((photo) => (
+      <button
+        class="fan-item"
+        type="button"
+        aria-label={`Open photo: ${photo.caption}`}
+        data-fan-item
+        data-photo-id={photo.id}
+        data-fan-t={photo.t}
+        data-fan-depth={photo.depth}
+        data-fan-layer={photo.layer}
+        data-mobile-hidden={photo.mobileHidden ? 'true' : 'false'}
+        data-stagger={photo.stagger}
+        style={`--fan-left:${photo.left};--fan-arc:${photo.arc};--fan-rotation:${photo.rotation};--fan-t:${photo.t};--fan-width-scale:${photo.widthScale};--fan-depth:${photo.depth};--fan-layer:${photo.layer};--fan-duration:${photo.duration};--fan-amplitude:${photo.amplitude};--fan-delay:${photo.stagger};--fan-full-delay:calc((var(--fan-enter-delay) + ${photo.stagger}) * var(--intro-speed));`}
+      >
+        <span class="fan-scroll">
+          <span class="fan-motion">
+            <span class="fan-polaroid">
+              <span class="fan-photo-frame">
+                <img
+                  class="fan-lqip"
+                  src={photo.preview}
+                  alt=""
+                  width={photo.width}
+                  height={photo.height}
+                  aria-hidden="true"
+                />
+                <img
+                  class="fan-image"
+                  src={photo.preview}
+                  data-src={photo.src}
+                  alt={photo.alt}
+                  width={photo.width}
+                  height={photo.height}
+                  decoding="async"
+                  fetchpriority="low"
+                />
+              </span>
+              <span class="fan-caption">{photo.caption}</span>
+            </span>
+          </span>
+        </span>
+      </button>
+    ))
+  }
+  <span class="fan-blur fan-blur-one" aria-hidden="true"></span>
+  <span class="fan-blur fan-blur-two" aria-hidden="true"></span>
+  <span class="fan-blur fan-blur-three" aria-hidden="true"></span>
+</div>
+
+<style>
+  .photo-fan {
+    position: absolute;
+    z-index: 1;
+    inset-inline: 0;
+    bottom: 0;
+    height: var(--fan-band);
+    overflow: hidden;
+    pointer-events: none;
+    contain: paint;
+  }
+
+  .fan-item {
+    position: absolute;
+    left: var(--fan-left);
+    top: calc(100% - 170px + var(--fan-arc));
+    z-index: var(--fan-layer);
+    display: block;
+    width: calc(var(--fan-photo-w) * var(--fan-width-scale));
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    pointer-events: auto;
+    cursor: pointer;
+    transform: translate3d(
+      calc(
+        -50% + var(--fan-dx, 0px) + var(--fan-parallax, 0px) + var(--fan-scroll-x, 0px)
+      ),
+      0,
+      0
+    );
+  }
+
+  .fan-scroll,
+  .fan-motion,
+  .fan-polaroid {
+    display: block;
+  }
+
+  .fan-scroll {
+    transform: translate3d(0, var(--fan-scroll-y, 0px), 0)
+      rotate(var(--fan-scroll-r, 0deg));
+    opacity: var(--fan-scroll-opacity, 1);
+  }
+
+  .fan-motion {
+    opacity: 0;
+    transform: translate3d(0, 120%, 0) rotate(calc(var(--fan-t, 0) * 18deg));
+  }
+
+  :global(html[data-intro='play']) .fan-motion {
+    animation: fan-rise calc(640ms * var(--intro-speed)) var(--ease-spring)
+      var(--fan-full-delay) both;
+  }
+
+  :global(html[data-intro='skip']) .fan-motion,
+  :global(html[data-intro='play'][data-intro-done='true']) .fan-motion,
+  :global(html:not([data-intro])) .fan-motion {
+    opacity: 1;
+    transform: none;
+  }
+
+  :global(.photo-fan.landed)
+    .fan-item:is([data-photo-id='m4'], [data-photo-id='m6'])
+    .fan-motion {
+    opacity: 1;
+    transform: none;
+    animation: fan-float var(--fan-duration) ease-in-out var(--fan-idle-delay, 0ms)
+      infinite alternate;
+  }
+
+  .fan-polaroid {
+    padding: 7px 7px 25px;
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    border-radius: 2px;
+    background: #f8f6ef;
+    box-shadow:
+      0 14px 30px -10px rgba(0, 0, 0, 0.35),
+      inset 0 0 0 1px rgba(30, 30, 30, 0.08);
+    transform: rotate(var(--fan-rotation)) scale(1);
+    transform-origin: center center;
+    transition: transform 260ms var(--ease-spring);
+  }
+
+  .fan-photo-frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: #e9e5db;
+  }
+
+  .fan-photo-frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .fan-lqip {
+    filter: blur(5px);
+    transform: scale(1.06);
+  }
+
+  .fan-image {
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  .fan-image[data-loaded='true'] {
+    opacity: 1;
+  }
+
+  .fan-caption {
+    display: block;
+    overflow: hidden;
+    margin-top: 6px;
+    color: #26231e;
+    font-family: var(--font-hand);
+    font-size: clamp(0.8rem, 1.1vw, 1.05rem);
+    line-height: 1.05;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fan-item:focus-visible .fan-polaroid,
+  .fan-item:hover .fan-polaroid {
+    transform: translateY(-16px) rotate(0deg) scale(1.06);
+  }
+
+  .fan-item:focus-visible {
+    outline: none;
+    z-index: 20;
+  }
+
+  .fan-item:focus-visible .fan-polaroid {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .fan-blur {
+    position: absolute;
+    z-index: 30;
+    inset-inline: 0;
+    bottom: 0;
+    height: 50px;
+    pointer-events: none;
+  }
+
+  .fan-blur-one {
+    height: 50px;
+    backdrop-filter: blur(2px);
+    mask-image: linear-gradient(transparent, #000);
+  }
+  .fan-blur-two {
+    height: 35px;
+    backdrop-filter: blur(6px);
+    mask-image: linear-gradient(transparent, #000);
+  }
+  .fan-blur-three {
+    height: 20px;
+    backdrop-filter: blur(12px);
+    mask-image: linear-gradient(transparent, #000);
+  }
+
+  @supports not (backdrop-filter: blur(2px)) {
+    .fan-blur {
+      background: linear-gradient(transparent, var(--bg));
+    }
+  }
+
+  @media (max-width: 799px) {
+    .fan-item[data-mobile-hidden='true'] {
+      display: none;
+    }
+    .fan-item {
+      top: calc(100% - 178px + var(--fan-arc));
+    }
+    .fan-polaroid {
+      padding: 5px 5px 18px;
+    }
+    .fan-caption {
+      font-size: 0.75rem;
+    }
+    .fan-blur {
+      height: 28px;
+    }
+    .fan-blur-two,
+    .fan-blur-three {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .fan-blur {
+      backdrop-filter: none;
+      background: linear-gradient(transparent, var(--bg));
+    }
+  }
+
+  :global(html[data-motion='reduced']) .fan-blur {
+    backdrop-filter: none;
+    background: linear-gradient(transparent, var(--bg));
+  }
+
+  :global(html[data-motion='reduced']) .fan-motion,
+  :global(html[data-motion='reduced']) .fan-polaroid,
+  :global(html[data-intro='skip']) .fan-motion,
+  :global(html[data-motion='reduced']) .fan-scroll {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .photo-fan[data-paused='true'] .fan-motion {
+    animation-play-state: paused;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .fan-scroll {
+      animation: fan-scroll-exit 1s linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 60svh;
+    }
+    @keyframes fan-scroll-exit {
+      to {
+        opacity: 0;
+        transform: translate3d(calc(var(--fan-depth) * -8px), -170px, 0)
+          rotate(calc(var(--fan-rotation) * -0.25));
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fan-scroll {
+      animation: none !important;
+      opacity: 1;
+      transform: none;
+    }
+    .fan-motion,
+    .fan-polaroid {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  @keyframes fan-rise {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 120%, 0) rotate(calc(var(--fan-t, 0) * 18deg));
+    }
+    82% {
+      opacity: 1;
+      transform: translate3d(0, -3%, 0) rotate(calc(var(--fan-rotation) * 1.04));
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) rotate(var(--fan-rotation));
+    }
+  }
+
+  @keyframes fan-float {
+    from {
+      transform: translate3d(0, 0, 0) rotate(var(--fan-rotation));
+    }
+    to {
+      transform: translate3d(0, calc(var(--fan-amplitude) * -1), 0)
+        rotate(calc(var(--fan-rotation) + 0.6deg));
+    }
+  }
+</style>

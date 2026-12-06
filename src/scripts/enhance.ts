@@ -38,10 +38,11 @@ export function bootEnhancements(): void {
       document.documentElement.dataset.motionReady = 'true';
     }
     scheduleIdle(() => {
-      void import('./hero-seq').then((module) => module.initHeroSequence());
       void import('./nav-chip').then((module) => module.initNavChip());
       void import('./sound').then((module) => module.initSoundDelegation());
-      void import('./portrait-lens').then((module) => module.initPortraitLens());
+      if (document.querySelector('[data-photo-fan]')) {
+        void import('./photo-fan').then((module) => module.initPhotoFan());
+      }
       void import('./hover-preview').then((module) => module.initHoverPreviews());
       void import('./moments-board').then((module) => module.initMomentsBoard());
       void import('./pet').then((module) => module.initPet());

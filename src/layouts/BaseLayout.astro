@@ -1,8 +1,6 @@
 ---
-import '@fontsource-variable/geist';
-import '@fontsource-variable/geist-mono';
-import geistBodyFontUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import '@/styles/global.css';
+import geistBodyFontUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 
 import AnnouncementBar from '@/components/layout/AnnouncementBar.astro';
 import PeelCorner from '@/components/layout/PeelCorner.astro';
@@ -85,19 +83,20 @@ const profilePageJsonLd = isHome
     <meta name="theme-color" content="#101010" media="(prefers-color-scheme: dark)" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={`${SITE.name} RSS`}
-      href="/rss.xml"
-    />
     <link
       rel="preload"
       as="font"
       type="font/woff2"
       href={geistBodyFontUrl}
       crossorigin="anonymous"
+    />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${SITE.name} RSS`}
+      href="/rss.xml"
     />
 
     <!-- Open Graph -->
@@ -159,6 +158,26 @@ const profilePageJsonLd = isHome
           if (localStorage.getItem('motion') === 'reduced') {
             document.documentElement.dataset.motion = 'reduced';
           }
+          const settings = JSON.parse(localStorage.getItem('site-settings') || '{}');
+          const nav = performance.getEntriesByType('navigation')[0];
+          const forcedReplay = new URL(window.location.href).searchParams.has('intro');
+          const shouldSkip =
+            (!forcedReplay && sessionStorage.getItem('portfolio-intro-played') === '1') ||
+            nav?.type === 'back_forward' ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+            settings.reducedEffects === true ||
+            document.documentElement.dataset.motion === 'reduced';
+          document.documentElement.dataset.intro = shouldSkip ? 'skip' : 'play';
+          document.documentElement.dataset.introSpeed =
+            getComputedStyle(document.documentElement)
+              .getPropertyValue('--intro-speed')
+              .trim() || '1';
+          if (!shouldSkip) sessionStorage.setItem('portfolio-intro-played', '1');
+          if (forcedReplay) {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('intro');
+            window.history.replaceState({}, '', url.toString());
+          }
           document.documentElement.dataset.js = '1';
           const url = new URL(window.location.href);
           if (url.searchParams.has('s')) {
@@ -171,7 +190,7 @@ const profilePageJsonLd = isHome
       })();
     </script>
   </head>
-  <body>
+  <body class={isHome ? 'home-page' : undefined}>
     <div class="scroll-progress" aria-hidden="true"></div>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <AnnouncementBar />
@@ -186,9 +205,6 @@ const profilePageJsonLd = isHome
     <script>
       import { applyTheme, getTheme, toggleTheme } from '@/scripts/preferences';
       import { getSettings, updateSettings } from '@/scripts/settings';
-      import { initShortcuts } from '@/scripts/shortcuts';
-      import { initScrollReveal } from '@/scripts/scroll-reveal';
-      import { bootEnhancements } from '@/scripts/enhance';
 
       applyTheme(getTheme(), false);
 
@@ -208,6 +224,16 @@ const profilePageJsonLd = isHome
         }
         input.addEventListener('change', () => {
           updateSettings({ [key]: input.checked });
+          if (key === 'reducedEffects') {
+            document.documentElement.dataset.intro =
+              input.checked ||
+              window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                ? 'skip'
+                : 'play';
+            document
+              .querySelector<HTMLElement>('[data-photo-fan]')
+              ?.classList.toggle('landed', input.checked);
+          }
         });
       });
 
@@ -223,6 +249,30 @@ const profilePageJsonLd = isHome
       document.querySelector('[data-close-shortcuts]')?.addEventListener('click', () => {
         shortcutsDialog?.close();
       });
+
+      document
+        .querySelector<HTMLButtonElement>('[data-replay-intro]')
+        ?.addEventListener('click', () => {
+          const pop = document.getElementById('settings-popover') as
+            (HTMLElement & { hidePopover?: () => void }) | null;
+          pop?.hidePopover?.();
+          if (window.location.pathname !== '/') {
+            window.location.href = '/?intro=1';
+            return;
+          }
+          sessionStorage.removeItem('portfolio-intro-played');
+          document.documentElement.dataset.intro = 'play';
+          document.documentElement.removeAttribute('data-intro-done');
+          document
+            .querySelector<HTMLElement>('[data-photo-fan]')
+            ?.dispatchEvent(new CustomEvent('portfolio:intro-replay'));
+          void document.documentElement.offsetWidth;
+          document.documentElement.dataset.intro = 'skip';
+          void document.documentElement.offsetWidth;
+          document.documentElement.dataset.intro = 'play';
+          sessionStorage.setItem('portfolio-intro-played', '1');
+          void import('@/scripts/hero-seq').then((module) => module.initHeroSequence());
+        });
 
       const mobileBtn = document.querySelector<HTMLButtonElement>(
         '[data-mobile-menu-toggle]'
@@ -240,13 +290,24 @@ const profilePageJsonLd = isHome
         });
       }
 
-      initShortcuts(() => {
-        const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-        toggleTheme(themeBtn);
-      });
-
-      initScrollReveal();
-      bootEnhancements();
+      const boot = () => {
+        void import('@/scripts/shortcuts').then((module) => {
+          module.initShortcuts(() => {
+            const themeBtn =
+              document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+            toggleTheme(themeBtn);
+          });
+        });
+        void import('@/scripts/scroll-reveal').then((module) =>
+          module.initScrollReveal()
+        );
+        void import('@/scripts/enhance').then((module) => module.bootEnhancements());
+      };
+      if (document.readyState === 'complete') window.setTimeout(boot, 1500);
+      else
+        window.addEventListener('load', () => window.setTimeout(boot, 1500), {
+          once: true,
+        });
     </script>
   </body>
 </html>

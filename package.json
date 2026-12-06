@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "prebuild": "node scripts/pixelate.mjs && node scripts/make-cork.mjs && node scripts/fetch-stats.mjs && node scripts/generate-og.mjs && node scripts/prepare-project-previews.mjs",
+    "prebuild": "node scripts/pixelate.mjs && node scripts/make-cork.mjs && node scripts/fetch-stats.mjs && node scripts/generate-og.mjs && node scripts/prepare-project-previews.mjs && node scripts/prepare-photo-fan.mjs",
     "build": "astro build",
     "postbuild": "node scripts/generate-csp.mjs",
     "preview": "astro preview",
@@ -14,6 +14,8 @@
     "todo": "node scripts/check-todos.mjs",
     "links": "node scripts/check-links.mjs",
     "privacy": "node scripts/check-privacy.mjs",
+    "overlap": "node scripts/check-photo-fan-overlap.mjs",
+    "overlap": "node scripts/check-photo-fan-overlap.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

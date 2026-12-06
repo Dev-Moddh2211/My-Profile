@@ -1,11 +1,14 @@
 ---
 import { getImage } from 'astro:assets';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import baseImg from '@/assets/portrait/base.webp';
 import midImg from '@/assets/portrait/mid.webp';
 import cleanWebp from '@/assets/portrait/clean.webp';
 import cleanAvif from '@/assets/portrait/clean.avif';
 import { SITE } from '@/data/site';
 import { HIGHLIGHTS } from '@/data/highlights';
+import PhotoFan from './PhotoFan.astro';
 
 const isDev = import.meta.env.DEV;
 const visibleHighlights = HIGHLIGHTS.filter((h) => isDev || h.status === 'confirmed');
@@ -14,6 +17,7 @@ const baseOpt = await getImage({ src: baseImg, width: 384, format: 'webp' });
 const midOpt = await getImage({ src: midImg, width: 384, format: 'webp' });
 const cleanAvifOpt = await getImage({ src: cleanAvif, width: 576, format: 'avif' });
 const cleanWebpOpt = await getImage({ src: cleanWebp, width: 576, format: 'webp' });
+const coarseData = `data:image/webp;base64,${readFileSync(path.resolve('src/assets/portrait/pixel-16.webp')).toString('base64')}`;
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -25,6 +29,16 @@ const cleanWebpOpt = await getImage({ src: cleanWebp, width: 576, format: 'webp'
         tabindex="0"
         aria-label={`${SITE.name} portrait`}
       >
+        <img
+          src={coarseData}
+          alt=""
+          width={192}
+          height={192}
+          class="portrait-layer portrait-coarse"
+          loading="eager"
+          decoding="sync"
+          aria-hidden="true"
+        />
         <img
           src={baseOpt.src}
           alt=""
@@ -132,16 +146,26 @@ const cleanWebpOpt = await getImage({ src: cleanWebp, width: 576, format: 'webp'
       }
     </ul>
   </div>
+  <PhotoFan />
 </section>
 
 <style>
+  :global(body.home-page main > .section) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 960px;
+  }
+
   .hero {
     position: relative;
-    padding-top: clamp(2rem, 5vh, 3.5rem);
+    min-height: calc(100svh - var(--announcement-height) - 52px);
+    padding-top: clamp(1.25rem, 3vh, 2.25rem);
+    padding-bottom: var(--fan-band);
+    overflow: clip;
   }
 
   .hero-content {
     position: relative;
+    z-index: 2;
   }
 
   .portrait-band {
@@ -159,8 +183,8 @@ const cleanWebpOpt = await getImage({ src: cleanWebp, width: 576, format: 'webp'
     --py-shift: 0px;
     position: relative;
     margin: 0;
-    width: var(--portrait-size);
-    height: var(--portrait-size);
+    width: min(var(--portrait-size), 22svh);
+    height: min(var(--portrait-size), 22svh);
     overflow: hidden;
     outline: none;
     cursor: default;
@@ -187,6 +211,11 @@ const cleanWebpOpt = await getImage({ src: cleanWebp, width: 576, format: 'webp'
 
   .portrait-base {
     opacity: 1;
+  }
+
+  .portrait-coarse {
+    opacity: 0;
+    image-rendering: pixelated;
   }
 
   .portrait-mid {
@@ -279,8 +308,8 @@ const cleanWebpOpt = await getImage({ src: cleanWebp, width: 576, format: 'webp'
   .name-band {
     container-type: inline-size;
     position: relative;
-    padding-block: 16px;
-    margin-bottom: 24px;
+    padding-block: 12px;
+    margin-bottom: 16px;
 
     &::before,
     &::after {
@@ -313,6 +342,9 @@ const cleanWebpOpt = await getImage({ src: cleanWebp, width: 576, format: 'webp'
   }
 
   @media (max-width: 560px) {
+    .name-role {
+      width: auto;
+    }
     .hero-name {
       white-space: normal;
       display: flex;
@@ -322,6 +354,8 @@ const cleanWebpOpt = await getImage({ src: cleanWebp, width: 576, format: 'webp'
   }
 
   .name-role {
+    display: inline-block;
+    width: 13.3em;
     font-weight: 500;
     color: var(--text-secondary);
   }
@@ -332,10 +366,10 @@ const cleanWebpOpt = await getImage({ src: cleanWebp, width: 576, format: 'webp'
 
   .hero-bio {
     font-size: var(--text-bio);
-    line-height: var(--leading-normal);
+    line-height: 1.5;
     color: var(--text);
     max-width: 68ch;
-    margin-bottom: 28px;
+    margin-bottom: 18px;
   }
 
   .hover-target {
@@ -349,12 +383,41 @@ const cleanWebpOpt = await getImage({ src: cleanWebp, width: 576, format: 'webp'
     margin: 0;
     display: grid;
     grid-template-columns: 1fr;
-    gap: 12px 28px;
+    gap: 8px 24px;
   }
 
   @media (min-width: 640px) {
     .highlights-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 799px) {
+    .hero {
+      padding-top: 0.5rem;
+    }
+    .portrait {
+      width: min(160px, 19svh);
+      height: min(160px, 19svh);
+    }
+    .name-band {
+      padding-block: 5px;
+      margin-bottom: 6px;
+    }
+    .hero-bio {
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+    .highlights-grid {
+      gap: 2px;
+    }
+    .highlight-item {
+      font-size: 0.75rem;
+      line-height: 1.15;
+    }
+    .hero-greeting {
+      min-width: 0;
+      font-size: 9px;
     }
   }
 
@@ -366,30 +429,144 @@ const cleanWebpOpt = await getImage({ src: cleanWebp, width: 576, format: 'webp'
     line-height: 1.45;
   }
 
-  :global(.hero-anim-pending) .highlight-item {
+  :global(html[data-intro='play']) .name-band {
+    animation: hero-settle calc(320ms * var(--intro-speed)) var(--ease-spring)
+      calc(200ms * var(--intro-speed)) both;
+  }
+  :global(html[data-intro='play']) .name-band::before,
+  :global(html[data-intro='play']) .name-band::after {
+    transform: translateX(-50%) scaleX(0);
+    animation: hero-rule calc(520ms * var(--intro-speed)) var(--ease-out-expo)
+      calc(160ms * var(--intro-speed)) both;
+  }
+  :global(html[data-intro='play']) .highlight-item {
     opacity: 0;
     transform: translateY(12px);
+    animation: hero-highlight calc(380ms * var(--intro-speed)) var(--ease-out-expo)
+      calc((300ms + var(--i, 0) * 40ms) * var(--intro-speed)) both;
+  }
+  :global(html[data-intro='play']) .portrait {
+    animation: portrait-focus calc(380ms * var(--intro-speed)) var(--ease-out-expo)
+      calc(60ms * var(--intro-speed)) both;
+  }
+  :global(html[data-intro='play']) .portrait-base {
+    opacity: 0;
+    animation: portrait-base-in calc(200ms * var(--intro-speed)) ease
+      calc(160ms * var(--intro-speed)) both;
+  }
+  :global(html[data-intro='play']) .portrait-coarse {
+    opacity: 0.001;
+    transform: translateY(10px) scale(0.96);
+    animation: portrait-coarse calc(220ms * var(--intro-speed)) var(--ease-spring)
+      calc(60ms * var(--intro-speed)) both;
+  }
+  :global(html[data-intro='play']) .portrait-mid {
+    opacity: 0;
+    animation: portrait-crossfade calc(200ms * var(--intro-speed)) ease
+      calc(360ms * var(--intro-speed)) both;
+  }
+  :global(html[data-intro='play']) .announcement-bar {
+    animation: hero-drop calc(180ms * var(--intro-speed)) var(--ease-out-expo) both;
+  }
+  :global(html[data-intro='play']) .site-header {
+    animation: hero-nav calc(220ms * var(--intro-speed)) var(--ease-out-expo)
+      calc(40ms * var(--intro-speed)) both;
   }
 
-  :global(.hero-anim-play) .highlight-item {
-    opacity: 1;
-    transform: translateY(0);
-    transition:
-      opacity 420ms var(--ease-out-expo) calc(var(--i, 0) * 45ms),
-      transform 420ms var(--ease-out-expo) calc(var(--i, 0) * 45ms);
-  }
-
-  :global(.hero-anim-play) .hero-name {
-    animation: heroSettle 320ms var(--ease-spring) both;
-  }
-
-  @keyframes heroSettle {
+  @keyframes hero-settle {
     from {
       transform: translateY(6px);
     }
     to {
       transform: translateY(0);
     }
+  }
+  @keyframes hero-rule {
+    from {
+      transform: translateX(-50%) scaleX(0);
+    }
+    to {
+      transform: translateX(-50%) scaleX(1);
+    }
+  }
+  @keyframes hero-highlight {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes portrait-focus {
+    0% {
+      filter: blur(6px);
+    }
+    100% {
+      filter: blur(0);
+    }
+  }
+  @keyframes portrait-coarse {
+    0% {
+      opacity: 0.001;
+      transform: translateY(10px) scale(0.96);
+    }
+    55% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes portrait-base-in {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes portrait-crossfade {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes hero-drop {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  @keyframes hero-nav {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  :global(html[data-intro='skip']) .portrait-base {
+    opacity: 1;
+  }
+  :global(html[data-intro='skip']) .portrait-coarse {
+    opacity: 0;
+  }
+  :global(html[data-intro='skip']) .portrait-mid {
+    opacity: 1;
+  }
+  :global(html[data-motion='reduced']) .hero * {
+    animation: none !important;
+    transition: none !important;
+  }
+  :global(html[data-motion='reduced']) .portrait-base {
+    opacity: 1;
+  }
+  :global(html[data-motion='reduced']) .portrait-coarse {
+    opacity: 0;
+  }
+  :global(html[data-motion='reduced']) .portrait-mid {
+    opacity: 1;
   }
 
   .highlight-bullet {
@@ -411,3 +588,14 @@ const cleanWebpOpt = await getImage({ src: cleanWebp, width: 576, format: 'webp'
     transform: translate(2px, -2px);
   }
 </style>
+
+<script>
+  import { initHeroSequence } from '@/scripts/hero-seq';
+
+  initHeroSequence();
+  if (document.documentElement.dataset.intro === 'play') {
+    window.setTimeout(() => {
+      void import('@/scripts/portrait-lens').then((module) => module.initPortraitLens());
+    }, 700);
+  }
+</script>

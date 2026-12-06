@@ -50,7 +50,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.web3forms.com; script-src 'self' 'sha256-MF9jI+VIqEXWr28T1bg/nZvFIqLZU5xpusSc8B1J31A=' 'sha256-N80ggQ8UlOHANF5Ad+1Pn8nGzipd9XU+t8sDB97PiFg=' 'sha256-QrI3h91DExXI5k0bFPa9ga9mhu/BK9fX+rCKAsqrfdw=' 'sha256-kJg/ROMGm1FTtBBlOXFc2lvDY7F53UyHkOuHYxPlCgU=' 'sha256-v8cSlQWvg4bTG4OHOYn9VG5czzXywQUpyWEZ8f8G5jA='; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com"
+          "value": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.web3forms.com; script-src 'self' 'sha256-MF9jI+VIqEXWr28T1bg/nZvFIqLZU5xpusSc8B1J31A=' 'sha256-MxQ9yJ+8cM+ElVacruT6tSq2qAqkZZ9TKC78Qhnjev4=' 'sha256-N80ggQ8UlOHANF5Ad+1Pn8nGzipd9XU+t8sDB97PiFg=' 'sha256-QrI3h91DExXI5k0bFPa9ga9mhu/BK9fX+rCKAsqrfdw=' 'sha256-kJg/ROMGm1FTtBBlOXFc2lvDY7F53UyHkOuHYxPlCgU='; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com"
         }
       ]
     }

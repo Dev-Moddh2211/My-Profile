@@ -4,6 +4,15 @@
 
     /* === TUNING KNOBS === */
     --container-max: 800px; /* Content column max width (860px at >=1536px) */
+    --intro-speed: 1;
+    --fan-band: clamp(150px, 26svh, 260px);
+    --fan-count: 12;
+    --fan-arc-drop: 70px;
+    --fan-tilt-max: 8deg;
+    --fan-photo-w: clamp(120px, 14vw, 200px);
+    --fan-width-min: 0.9;
+    --fan-width-max: 1.15;
+    --fan-enter-delay: 380ms;
     --portrait-size: 192px; /* Hero portrait display width & height */
     --lens-radius: 72px; /* Cursor lens radius over portrait */
     --board-expanded-max: 1480px; /* Corkboard max expanded width */
@@ -75,6 +84,7 @@
     /* Layout */
     --container-gutter: 24px;
     --header-height: var(--nav-h);
+    --announcement-height: 34px;
 
     /* Radius */
     --radius-xs: 0.25rem;
@@ -124,6 +134,13 @@
     --z-popover: 50;
     --z-drawer: 60;
     --z-skip: 100;
+  }
+
+  @media (max-width: 799px) {
+    :root {
+      --fan-band: 22svh;
+      --fan-photo-w: clamp(112px, 32vw, 144px);
+    }
   }
 
   @media (min-width: 1536px) {

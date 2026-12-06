@@ -54,3 +54,10 @@ Editorial, minimal, sophisticated, technical, and high-contrast. A narrow `640px
 - Keep project previews static without JavaScript; preserve links and readable content when scripting is disabled.
 - Pause scroll-driven image movement offscreen and honor both reduced-motion controls.
 - Avoid animation that changes layout dimensions. Use explicit image sizes and transition `transform` or `opacity` only.
+
+## Intro and fan
+
+- The home hero reserves a bottom band for the Moments photo fan. Portrait, name, highlights, and the first bio paragraph remain in normal flow above that band.
+- A CSS first-load timeline animates the announcement, navigation, portrait, name rules, highlights, and existing Moments photos. The inline head preference check skips it after the first session visit, on history restoration, or when reduced motion/effects are enabled.
+- `src/data/fan.ts` derives the fan ordering, positions, and motion values from `src/data/polaroids.ts`; no captions are duplicated. `scripts/prepare-photo-fan.mjs` produces compressed WebP fan copies and inlined low-resolution previews.
+- Fan movement is limited to transform and opacity, pauses when the hero is offscreen or the document is hidden, and has static behavior for reduced motion.

@@ -1,0 +1,56 @@
+{
+  "m1": {
+    "src": "/images/fan/m1.webp",
+    "preview": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADQAQCdASoMAAgABMB4JQBdgCHmrp2bAAD+MY8HeifhxqYz0imhfqq2zkdEck/x9HphqgALMwAAAA==",
+    "width": 400,
+    "height": 266
+  },
+  "m2": {
+    "src": "/images/fan/m2.webp",
+    "preview": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAACQAQCdASoMAA8ABMB4JbACdADYXAAA/dq3htajw0Xw9j3XdBmQ/BEOhCNgWHO3AGJAnn/Li+KbcC2tATqdVUH6bpW/rltruyCEEHUAAAA=",
+    "width": 400,
+    "height": 488
+  },
+  "m3": {
+    "src": "/images/fan/m3.webp",
+    "preview": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADwAQCdASoMABAABMB4JQBOj+AC4InAQUAA+ORRoZuao4brVDYe1r3mlVzD3j9D+tshF9A6TiH7VPrIBLPVO/r5Tf9vZsbDUN1SRNr1UwAAAA==",
+    "width": 400,
+    "height": 533
+  },
+  "m4": {
+    "src": "/images/fan/m4.webp",
+    "preview": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAACwAQCdASoMAAkABMB4JZwAAua5llgAAP4BLeNefJpdFEWcivYmq/6fzTEL3srdOgAAAA==",
+    "width": 400,
+    "height": 300
+  },
+  "m5": {
+    "src": "/images/fan/m5.webp",
+    "preview": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAQCdASoMAAkABMB4JbACsADdqmq4LAAA/pFcfiSETPjWQr8EVoq5RHDk7wPHGbKVho96OAAAAA==",
+    "width": 400,
+    "height": 300
+  },
+  "m6": {
+    "src": "/images/fan/m6.webp",
+    "preview": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoMABAABMB4JbACdADdYPCbzc3AAP7mPZXQCBHXHxXLJGgD4RKiC59AqIDzZa1/ihave2rOD3dceBoe5N3Fg5vWFF1kBM9wYcParFItdkGEhAAA",
+    "width": 400,
+    "height": 533
+  },
+  "m7": {
+    "src": "/images/fan/m7.webp",
+    "preview": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAADQAQCdASoMAAcABMB4JZQAAuX53OjOIAD+vJay3+zGdkXrBWGoHjZ6vhhQzelUQaI6AAAA",
+    "width": 400,
+    "height": 225
+  },
+  "m8": {
+    "src": "/images/fan/m8.webp",
+    "preview": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAACwAQCdASoMABAABMB4JQBWABsnnwhAAP7q3AIuQBwekcfwCv8zW7O2iY2CdXiyU8ZAuKzEtSMXcW5bnWrkdJRryxL3EQYAAAA=",
+    "width": 400,
+    "height": 533
+  },
+  "m9": {
+    "src": "/images/fan/m9.webp",
+    "preview": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACwAQCdASoMABAABMB4JbACdACREaKIAP6vdIoI3ljmOLg1V26BRB+GPWJqZhGFmEJ491TIOo967kEep0rq1R+yzy/Q/bOrFoAAAA==",
+    "width": 400,
+    "height": 534
+  }
+}
