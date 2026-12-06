@@ -26,6 +26,10 @@ const ProjectSchema = z
     kind: z.enum(['AI/RAG', 'ML', 'Systems', 'Full-Stack']),
     metrics: z.array(MetricSchema).default([]),
     stack: z.array(z.string()).min(1),
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
+    imageWidth: z.number().optional(),
+    imageHeight: z.number().optional(),
     preview: z
       .object({
         image: z.string(),
@@ -171,6 +175,11 @@ const RAW_PROJECTS: z.input<typeof ProjectSchema>[] = [
     featured: true,
     status: 'confirmed',
     kind: 'Systems',
+    image: '/images/projects/code-arena.png',
+    imageWidth: 2880,
+    imageHeight: 1800,
+    imageAlt:
+      'Code Arena online judge showing a problem statement beside the Monaco coding workspace and test cases.',
     metrics: [
       { label: '4 languages', status: 'confirmed' },
       { label: '50+ test cases', status: 'confirmed' },
@@ -278,6 +287,11 @@ const RAW_PROJECTS: z.input<typeof ProjectSchema>[] = [
     featured: true,
     status: 'confirmed',
     kind: 'ML',
+    image: '/images/projects/mutual-fund-dashboard.png',
+    imageWidth: 2700,
+    imageHeight: 1538,
+    imageAlt:
+      'Mutual fund investment intelligence dashboard showing screened stocks, machine learning metrics, and pipeline results.',
     metrics: [
       { label: '24-fold leave-one-actor-out', status: 'confirmed' },
       { label: '2,452 utterances', status: 'confirmed' },
